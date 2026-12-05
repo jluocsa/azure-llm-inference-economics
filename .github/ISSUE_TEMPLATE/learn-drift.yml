@@ -1,0 +1,18 @@
+name: Microsoft Learn Spec Drift Report
+description: Report a change in Microsoft Learn PTU sizing tables, prompt-caching rules, or Azure OpenAI pricing weights.
+labels: ["learn-drift"]
+body:
+  - type: input
+    id: learn-url
+    attributes:
+      label: Microsoft Learn / Azure Pricing URL
+      placeholder: https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/provisioned-throughput-sizing
+    validations:
+      required: true
+  - type: textarea
+    id: delta
+    attributes:
+      label: Observed Spec Delta
+      description: Describe the updated model version, Input TPM/PTU, normalized weight, or prompt caching rule.
+    validations:
+      required: true

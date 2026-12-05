@@ -1,0 +1,135 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { withBase } from 'vitepress'
+
+const videoRef = ref<HTMLVideoElement | null>(null)
+const sectionRef = ref<HTMLElement | null>(null)
+const isPlaying = ref(false)
+const hasStarted = ref(false)
+
+function ensureAudible(el: HTMLVideoElement) {
+  el.muted = false
+  if (el.volume === 0) el.volume = 1
+}
+
+function onTimeUpdate() {
+  if (videoRef.value && videoRef.value.currentTime > 0.05) {
+    hasStarted.value = true
+  }
+}
+
+function playWithSound() {
+  const el = videoRef.value
+  if (!el) return
+  hasStarted.value = true
+  ensureAudible(el)
+  el.play().catch(() => {})
+}
+
+function playFromStart() {
+  const el = videoRef.value
+  if (!el) return
+  hasStarted.value = true
+  ensureAudible(el)
+  sectionRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  el.play().catch(() => {})
+}
+
+onMounted(() => {
+  if (typeof window === 'undefined') return
+  const hash = window.location.hash
+  if (hash === '#trailer' || hash === '#overview-video') {
+    setTimeout(() => {
+      sectionRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 120)
+  }
+})
+
+defineExpose({ playFromStart })
+</script>
+
+<template>
+  <section id="overview-video" ref="sectionRef" class="ivs-section no-print">
+    <div id="trailer" aria-hidden="true"></div>
+    <div class="ms-container">
+      <div class="ivs-card">
+        <div class="ivs-header">
+          <div>
+            <span class="ivs-kicker">
+              <span class="ivs-rec-dot" aria-hidden="true"></span>
+              <span>OVERVIEW TRAILER &middot; 1:28 &middot; 1080P HD &middot; VOICEOVER &amp; CAPTIONS</span>
+            </span>
+            <h2 class="ivs-title">Why Frontier LLM Economics Break at Cutover — in 88 Seconds</h2>
+            <p class="ivs-sub">
+              Watch how un-tuned prefix caches drive a 2.56&times; PTU spike, how GPT-6 through GPT-6.2 normalized token weights
+              and 30m/12h TTL break-even math work in the live browser simulator, and how MIT CI + KQL gates catch regressions before merge.
+            </p>
+          </div>
+
+          <div class="ivs-actions">
+            <a
+              class="ms-btn ms-btn-primary ivs-dl-btn"
+              :href="withBase('/video/azure-llm-inference-economics-linkedin.mp4')"
+              download="azure-llm-inference-economics-linkedin.mp4"
+            >
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M8.75 1.75a.75.75 0 0 0-1.5 0v6.69L4.97 6.16a.75.75 0 0 0-1.06 1.06l3.56 3.56a.75.75 0 0 0 1.06 0l3.56-3.56a.75.75 0 1 0-1.06-1.06L8.75 8.44V1.75ZM2.5 11.75a.75.75 0 0 0-1.5 0v1.5A1.75 1.75 0 0 0 2.75 15h10.5A1.75 1.75 0 0 0 15 13.25v-1.5a.75.75 0 0 0-1.5 0v1.5a.25.25 0 0 1-.25.25H2.75a.25.25 0 0 1-.25-.25v-1.5Z"
+                />
+              </svg>
+              <span>Download Overview Trailer (MP4)</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="ivs-player-wrap" :class="{ 'is-playing': isPlaying }">
+          <video
+            ref="videoRef"
+            class="ivs-video"
+            controls
+            playsinline
+            preload="metadata"
+            :poster="withBase('/video/azure-llm-inference-economics-linkedin-poster.png')"
+            @timeupdate="onTimeUpdate"
+            @play="isPlaying = true; hasStarted = true"
+            @pause="isPlaying = false"
+            @ended="isPlaying = false"
+          >
+            <source
+              :src="withBase('/video/azure-llm-inference-economics-linkedin.mp4')"
+              type='video/mp4; codecs="avc1.64002a, mp4a.40.2"'
+            />
+            <track
+              kind="captions"
+              label="English (Synchronized Captions)"
+              srclang="en"
+              :src="withBase('/video/azure-llm-inference-economics-linkedin.vtt')"
+            />
+            Your browser does not support HTML5 video.
+          </video>
+
+          <button
+            v-if="!isPlaying && !hasStarted"
+            type="button"
+            class="ivs-play-overlay"
+            aria-label="Play Overview Trailer with sound"
+            @click="playWithSound"
+          >
+            <span class="ivs-play-pill">
+              <span class="ivs-play-circle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22">
+                  <path fill="currentColor" d="M8 5.14v14l11-7-11-7Z" />
+                </svg>
+              </span>
+              <span class="ivs-play-copy">
+                <strong>Play Overview Trailer</strong>
+                <span>1080p HD &middot; Live Simulator + CI/KQL Proof &middot; Sound On</span>
+              </span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>

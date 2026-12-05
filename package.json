@@ -1,0 +1,23 @@
+{
+  "name": "azure-llm-inference-economics",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Frontier LLM Inference Economics on Azure — Prompt caching, two-regime PTU sizing (GPT-5.6 / GPT-6 / GPT-6.1 / GPT-6.2), write/read break-even math, seasonal filing-cliff spillover, ADR kit, and MIT CI/KQL release gates for Microsoft Foundry.",
+  "scripts": {
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "cards:build": "node scripts/build-marketing-cards.mjs",
+    "video:linkedin": "node scripts/build-linkedin-video.mjs",
+    "check:sanitized": "node scripts/check-sanitized.mjs",
+    "check:kits": "node scripts/run-python.mjs docs/public/kits/pcr_lint.py --self-test && node scripts/run-python.mjs docs/public/kits/pcr_lint.py scripts",
+    "check:calc": "node --test scripts/check-ptu-calculator.test.mjs",
+    "check:links": "node scripts/run-python.mjs scripts/check-links.py --self-test && node scripts/run-python.mjs scripts/check-links.py",
+    "deploy:pages": "node scripts/deploy-gh-pages.mjs",
+    "verify": "npm run check:sanitized && npm run check:kits && npm run check:calc && npm run docs:build && npm run check:links"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4"
+  }
+}

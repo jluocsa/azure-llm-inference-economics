@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "Frontier LLM Inference Economics on Azure"
+message: "If you reuse these sizing formulas, prompt-caching blueprints, ADR templates, or CI/KQL kits in your architecture work, please cite this repository."
+type: software
+authors:
+  - name: "Frontier LLM Inference Economics Contributors"
+repository-code: "https://github.com/jluocsa/azure-llm-inference-economics"
+url: "https://jluocsa.github.io/azure-llm-inference-economics/"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-05"
+keywords:
+  - azure-openai
+  - microsoft-foundry
+  - prompt-caching
+  - ptu-sizing
+  - llm-inference-economics
+  - finops
+  - gpt-6.2
+  - gpt-6
+  - gpt-5.6
