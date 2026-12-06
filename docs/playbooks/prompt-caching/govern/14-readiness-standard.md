@@ -15,13 +15,13 @@ description: Recommended 15-point production readiness standard mapped across th
 
 Open the copy-ready PR / release-gate template subpage: [`C1–C15` Migration Readiness PR Checklist →](/papers/migration-readiness-checklist)
 
-Adopt criteria **`C1`–`C15`** as a standing release gate across the 7-layer pipeline before cutting over any production agent workload to **GPT-5.6, GPT-6, or GPT-6.1** <span class="ev-badge ev-agree">[Agree]</span>:
+Adopt criteria **`C1`–`C15`** as a standing release gate across the 7-layer pipeline before cutting over any production agent workload to **GPT-5.6, GPT-6, GPT-6.1, or GPT-6.2** <span class="ev-badge ev-agree">[Agree]</span>:
 
 | # | Scope | Recommended Readiness Criterion | Target Evidence | Quality Layer |
 | :--- | :--- | :--- | :--- | :--- |
 | **C1** | `ALL` | Every prompt family / agent node has a documented stable prefix boundary (`>=1,024` tokens) mapped to Pos 1–6. | Prompt design spec | Architecture |
-| **C2** | `ALL` | Pos 1–3 system instructions and `response_format` schemas contain zero timestamps, user IDs, or request GUIDs. | CI lint (`PCR002`) | Layer 1 (Unit/CI) |
-| **C3** | `ALL` | Tool definitions (`tools[]`) are sorted by name and serialized with canonical JSON key ordering (`sort_keys=True`). | Unit test (`PCR003`) | Layer 1 (Unit/CI) |
+| **C2** | `ALL` | Pos 1–3 developer/system instructions and `response_format` schemas contain zero timestamps, user IDs, or request GUIDs (never mix `system` + `developer`). | CI lint (`PCR002`) | Layer 1 (Unit/CI) |
+| **C3** | `ALL` | Tool definitions (`tools[]`) are sorted by name and serialized with `sort_keys=True`; Responses API used for tools on `6-astra`, `6.1-sol`, `6.2-sol/astra`. | Unit test (`PCR003`) | Layer 1 (Unit/CI) |
 | **C4** | `ALL` | Dynamic content (retrieved search/vector chunks, live MCP data, user query) is placed at Pos 6 (tail). | CI lint (`PCR004`) | Layer 1 (Unit/CI) |
 | **C5** | `ALL` | Multi-turn checkpointed conversation history is strictly append-only within a session window. | Session replay test | Layer 3 (Integ) |
 | **C6** | `ALL` | `prompt_cache_key` is set on every GPT-5.6+ call, encodes `{app}:{node}:{ver}`, and excludes per-user/request GUIDs. | CI lint (`PCR001`) | Layer 1 (Unit/CI) |
@@ -29,9 +29,9 @@ Adopt criteria **`C1`–`C15`** as a standing release gate across the 7-layer pi
 | **C8** | `STD / 6+` | Explicit cache breakpoints (`prompt_cache_breakpoint`) placed after Pos 3 (`>=1,024t`) and optionally Pos 4; max 4 writes respected. | Wire sample (`PCR005`) | Layer 1 (Unit/CI) |
 | **C9** | `PTU 5.6` | Workloads targeting GPT-5.6 PTU-M omit unsupported breakpoint fields and rely on deterministic prefix ordering + key. | SKU adapter config | Layer 3 (Integ) |
 | **C10** | `ALL` | `prompt_cache_options.ttl` (`30m` vs `12h`), `reasoning.context` (`current_turn` vs `all_turns`), and removal of `prompt_cache_retention` verified; `R/W >=10:1`. | Validation report (`PCR005`) | Layer 2 (Eval) |
-| **C11** | `ALL` | `cached_tokens`, `cache_write_tokens`, `prompt_cache_key`, and TTFT are emitted via OTel to App Insights (metadata-only). | KQL span check (`PCR006`) | Layer 7 (OTel) |
+| **C11** | `ALL` | `cached_tokens`, `cache_write_tokens`, `prompt_cache_key`, `gen_ai.prompt_cache.ttl`, and TTFT are emitted via OTel to App Insights (metadata-only). | KQL span check (`PCR006`) | Layer 7 (OTel) |
 | **C12** | `ALL` | Layer 2 DeepEval golden set (50–200 cases) run before and after migration; hit rate (`>=80%`), cached share (`>=60%`), TTFT, and quality pass. | 2-pass DeepEval report | Layer 2 (Eval) |
-| **C13** | `ALL` | Layer 5 peak load test completed with zero cache degradation and zero unexpected HTTP `429`s at target concurrency. | Concurrency report | Layer 5 (Load) |
+| **C13** | `ALL` | Layer 5 peak load test completed with zero cache degradation and zero caller-visible HTTP `429`s at target concurrency. | Concurrency report | Layer 5 (Load) |
 | **C14** | `ALL` | PTU / TPM capacity sizing updated using measured `DeployPeakNormTPM` hit rate and Chapter 04 model-specific PTU formulas. | Right-sized PTU model | Capacity Sizing |
 | **C15** | `ALL` | All validation and sizing artifacts recorded in the Model Migration Readiness Record for production release sign-off. | Readiness record | Release Gate |
 

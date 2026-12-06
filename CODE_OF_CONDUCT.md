@@ -34,8 +34,8 @@ This Code of Conduct applies within all repository spaces (Issues, Pull Requests
 
 ## Reporting & Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior—or accidental disclosure of confidential customer information—may be reported directly to the maintainers via a private [GitHub Security Advisory](https://github.com/jluocsa/azure-ai-playbooks/security/advisories/new) or by contacting `@jluocsa` on GitHub. All reports will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior—or accidental disclosure of confidential customer information—may be reported directly to the maintainers via a private [GitHub Security Advisory](https://github.com/jluocsa/azure-llm-inference-economics/security/advisories/new) or by contacting `@jluocsa` on GitHub. All reports will be reviewed and investigated promptly and fairly.
 
 ## Attribution
 
-This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1, available at <https://www.contributor-covenant.org/version/2/1/code_of_conduct.html>.
+This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1, available at <https://www.contributor-covenant.org/version/2/1/code_of_conduct/>.

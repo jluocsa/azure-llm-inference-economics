@@ -162,6 +162,17 @@ test('includes GPT-6.2 Sol and GPT-6.2 Astra with verified Microsoft Learn TPM/P
     assert.match(calculator.text(), /C\(1\) = 1\.275/)
     assert.match(calculator.text(), /k ≥ 2 reads/)
     assert.match(calculator.text(), /\+27\.5% net write penalty/)
+    // Verify net write-penalty UI shows added PTUs (not "Saves 0 PTUs") and keeps bar widths <= 100%
+    assert.match(calculator.text(), /Caching adds \+/)
+    assert.doesNotMatch(calculator.text(), /Saves 0 PTUs/)
+    const barFills = calculator.all().filter(el => el.props.class?.includes('ptu-bar-fill'))
+    assert.equal(barFills.length, 2)
+    for (const bar of barFills) {
+      const pct = Number.parseFloat(String(bar.props.style?.width || '0'))
+      assert.ok(pct >= 8 && pct <= 100, `Bar width must stay within [8, 100], got ${pct}%`)
+    }
+    await calculator.copyButton().props.onClick()
+    assert.match(calculator.copied.at(-1), /write penalty/)
 
     // Test GPT-6.2 Astra (750 Norm TPM/PTU, 0.05 read)
     await calculator.set('Target Foundry Model', 'gpt-6.2-astra')

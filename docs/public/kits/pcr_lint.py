@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """PCR001-PCR006 Static Prompt-Caching Readiness Linter (Python AST + Regex).
 
-Zero-dependency CLI scanner for GPT-5.6, GPT-6, and GPT-6.1 migrations.
+Zero-dependency CLI scanner for GPT-5.6, GPT-6, GPT-6.1, and GPT-6.2 migrations.
 PCR000 reports incomplete or invalid scans; all findings exit nonzero.
-Last verified: 2026-11-18 21:21 PST
+Last verified: 2026-12-05
 Usage:
     python pcr_lint.py ./src
     python pcr_lint.py ./src --json
@@ -36,7 +36,7 @@ DYNAMIC_KEY_RE = re.compile(
     r"(user_id|request_id|uuid4|trace_id|engagement_id|engagement_code|matter_id|client_id|cost_center)",
     re.IGNORECASE,
 )
-GPT56_OR_6_RE = re.compile(r"gpt-(5\.6|6(\.1)?)", re.IGNORECASE)
+GPT56_OR_6_RE = re.compile(r"gpt-(5[.-]6|6([.-]\d+)?)", re.IGNORECASE)
 PTU_56_RE = re.compile(r"gpt-5[.-]6.*ptu|ptu.*gpt-5[.-]6", re.IGNORECASE)
 
 
@@ -72,7 +72,7 @@ def scan_python_ast(path: Path, source: str) -> list[Finding]:
                         "PCR001",
                         rel,
                         node.lineno,
-                        "LLM create() call omits prompt_cache_key (required for deterministic GPT-5.6+ routing).",
+                        "LLM create() call omits prompt_cache_key (enforced by local readiness policy for deterministic GPT-5.6+ routing).",
                     )
                 )
             else:
@@ -285,6 +285,12 @@ def run_self_test() -> int:
     }
     expected = {"PCR001", "PCR002", "PCR003", "PCR004", "PCR005", "PCR006"}
     assert expected.issubset(rules), f"Expected all {expected}, got {rules}"
+
+    # Verify GPT-6.2 & hyphenated deployment name deprecated prompt_cache_retention detection (PCR005)
+    for model_id in ("gpt-6.2-sol", "gpt-6-2-sol-prod", "gpt-5-6-prod-std"):
+        ret_sample = f'client.responses.create(model="{model_id}", prompt_cache_key="app:n:v1:s0", prompt_cache_retention="24h")\n'
+        ret_findings = scan_python_ast(Path("ret.py"), ret_sample)
+        assert len(ret_findings) == 1 and ret_findings[0].rule == "PCR005", (model_id, ret_findings)
 
     invalid_keys = (
         '""', '" \\t\\r\\n"', '"\\u2003"', "None", "True", "False",

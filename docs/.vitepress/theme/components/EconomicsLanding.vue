@@ -27,7 +27,7 @@ const heroStack = [
   {
     layer: 'Layer 4 · Decision Records & Release Gates',
     title: 'PCR001–006 Linter, KQL Gate & ADR-001 Kit',
-    meta: 'Zero-dependency Python CLI + Action @v1 · App Insights KQL · C1–C15 & ADR template',
+    meta: 'Zero-dependency Python CLI + GitHub Action (@v1) · App Insights KQL · C1–C15 & ADR template',
     href: '/papers/',
     pill: 'MIT Kits',
   },
@@ -63,7 +63,7 @@ const catalog = [
     title: 'Two-Regime PTU, TTL Break-Even & Spillover Calculator',
     summary:
       'Browser-native calculator covering GPT-5.6, GPT-6, GPT-6.1, and GPT-6.2 (sol & astra) across Global/Data Zone and Regional scopes, 30m vs. 12h write weights, and seasonal surges.',
-    tags: ['GPT-6.2 Ready', '30m / 12h TTL', 'Zero Backend', 'Shareable URLs'],
+    tags: ['GPT-6.2 Ready', '30m / 12h TTL', 'Zero Telemetry', 'Shareable URLs'],
     href: '/calculator/',
     cta: 'Open Economics Simulator',
     icon: 'compass',
@@ -265,7 +265,7 @@ const signals = [
       </div>
     </section>
 
-    <!-- Embedded 1:15 Overview Trailer -->
+    <!-- Embedded 1:28 Overview Trailer -->
     <IntroVideoShowcase />
 
     <!-- Core Deliverables Catalog -->

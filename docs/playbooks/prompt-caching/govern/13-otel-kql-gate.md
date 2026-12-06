@@ -38,7 +38,7 @@ Production agent telemetry flows through OpenTelemetry into workspace-based Azur
     <path d="M374 56 H396" stroke="#0f766e" stroke-width="1.7" marker-end="url(#otel-arr)"/>
     <rect x="400" y="14" width="176" height="84" rx="6" fill="#eaf4f5" stroke="#0f766e" stroke-width="1.4"/>
     <text x="408" y="33" font-size="9.1" font-weight="700" fill="#115e59">3. Two-Regime KQL</text>
-    <text x="408" y="49" font-size="8.2" fill="#334e68">Applies 5.6 vs. 6/6.1</text>
+    <text x="408" y="49" font-size="8.2" fill="#334e68">Applies 5.6 vs. 6/6.1/6.2</text>
     <text x="408" y="62" font-size="8.2" fill="#334e68">weights per 1-min bin</text>
     <text x="408" y="84" font-size="7.8" font-weight="700" fill="#0f766e">[DeployPeakNormTPM]</text>
     <path d="M576 56 H598" stroke="#0f766e" stroke-width="1.7" marker-end="url(#otel-arr)"/>
@@ -57,7 +57,8 @@ Production agent telemetry flows through OpenTelemetry into workspace-based Azur
 | :--- | :--- | :--- |
 | `gen_ai.request.model` & `azure.deployment.sku` | `gpt-5.6-terra`, `gpt-6.2-sol`, `PTU-M` / `Standard` | Selects the correct PTU normalized-token formula (`pre-6` vs. `6` vs. `6.1` / `6.2`). |
 | `gen_ai.prompt_cache.key` | `doc-review:summarizer:v12:shard-0` | Measures per-shard hit rate and detects `>15 RPM` shard saturation. |
-| `gen_ai.usage.input_tokens` & `output_tokens` | Integer counters | Baseline prompt and generation volume. |
+| `gen_ai.prompt_cache.ttl` | `"30m"` (default) or `"12h"` | Selects the `1.25x` (`30m`) vs. `2.50x` (`12h`) cache-write weight in two-regime KQL (`2.50x` / `5.0x` above `272K` tokens). |
+| `gen_ai.usage.input_tokens` & `output_tokens` | Integer counters | Baseline prompt and generation volume (and selects `<=272K` vs. `>272K` context tier). |
 | `gen_ai.usage.cached_tokens` & `cache_write_tokens` | Integer counters (`0` when absent) | Computes hit rate, cached share, and read/write amortization ratio. |
 | `gen_ai.latency.ttft_ms`, `thread_id`, `agent.node_name` | Numeric latency + correlation IDs | Correlates multi-node turns and tracks TTFT p95 gains. |
 | `finops.practice` & `finops.cost_center` *(optional)* | Pseudonymized practice / cost-center tags | Allocates normalized PTU-M & Standard spillover tokens per engagement without polluting `prompt_cache_key` ([Profile](/playbooks/prompt-caching/profiles/regulated-multi-engagement#2-chargeback-vs-cache-key-separation-preventing-cardinality-collapse)). |
@@ -74,4 +75,4 @@ Preview on [Copy-Ready Engineering Kits](/papers/engineering-kits#kql-release-ga
 
 <<< @/public/kits/ptu-cache-release-gate.kql{kusto}
 
-> **Why `DeployPeakNormTPM`, `ShardPeakNormTPM`, and `ShardAvgNormTPM` are separated:** `DeployPeakNormTPM` aggregates *all* calls hitting `(model_name, sku)` in the same 1-minute bucket—including `<1,024`-token routers and unkeyed calls—to size PTU headroom against HTTP `429` throttling, while `CacheCalls` evaluates per-shard cache efficiency (`HitRatePct`, `CachedSharePct`, `ReadWriteRatio`) and 24-hour sustained amortization (`ShardAvgNormTPM`).
+> **Why `DeployPeakNormTPM`, `ShardPeakNormTPM`, and `ShardAvgNormTPM` are separated:** `DeployPeakNormTPM` aggregates *all* calls hitting `(model_name, sku)` in the same 1-minute bucket—including `<1,024`-token routers and unkeyed calls—to size PTU headroom against HTTP `429` throttling, while `CacheCalls` evaluates per-shard cache efficiency (`HitRatePct`, `CachedSharePct`, `ReadWriteRatio`) and 24-hour sustained amortization (`ShardAvgNormTPM`). `ReadWriteRatio` is `null` when `sum(write_tok) == 0` (normal on pre-GPT-6 PTU-M deployments or prefixes staying warm for >24h; rely on `PCR006` in CI to verify `cache_write_tokens` extraction on GPT-5.6 Standard and GPT-6+ spans).

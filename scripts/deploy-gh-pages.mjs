@@ -18,6 +18,11 @@ execFileSync(process.execPath, [RUN_PY, path.join(ROOT, 'docs', 'public', 'kits'
   stdio: 'inherit',
   windowsHide: true,
 })
+execFileSync(process.execPath, ['--test', path.join(ROOT, 'scripts', 'check-kits-and-action.test.mjs')], {
+  cwd: ROOT,
+  stdio: 'inherit',
+  windowsHide: true,
+})
 execFileSync(process.execPath, ['--test', path.join(ROOT, 'scripts', 'check-ptu-calculator.test.mjs')], {
   cwd: ROOT,
   stdio: 'inherit',

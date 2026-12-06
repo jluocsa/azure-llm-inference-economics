@@ -29,7 +29,7 @@ Multi-tenant knowledge-work platforms—spanning **statutory audit and assurance
 1. **Strict Ethical Walls (`Client / Matter Isolation`):** Cross-client or cross-matter information bleed is an existential regulatory, fiduciary, and independence failure.
 2. **High-Cardinality Internal Chargeback:** One central Microsoft Foundry platform serves dozens of practices and thousands of active engagements, billing token consumption back to `cost_center` or `engagement_code`.
 3. **Extreme Calendar Capacity Cliffs:** Statutory filing deadlines, fiscal year-end audit closes, regulatory exam windows, and deal-room sprints drive `3×–6×` traffic surges for 4–8 weeks followed by lower off-peak baselines.
-4. **Workpaper-Grade Reproducibility:** Outputs feed regulated workpapers, control matrices, and legal/compliance memos that must remain citation-verifiable and rubric-consistent across model retirement waves (`gpt-4.x` / `gpt-5.4` &rarr; `gpt-5.6` / `gpt-6` / `gpt-6.1`).
+4. **Workpaper-Grade Reproducibility:** Outputs feed regulated workpapers, control matrices, and legal/compliance memos that must remain citation-verifiable and rubric-consistent across model retirement waves (`gpt-4.x` / `gpt-5.4` &rarr; `gpt-5.6` / `gpt-6` / `gpt-6.1` / `gpt-6.2`).
 
 <div class="arch-diagram">
   <svg viewBox="0 0 720 198" role="img" aria-labelledby="rme-title rme-desc">
@@ -132,7 +132,7 @@ Select Posture A or Posture B per engagement classification tier:
 ```
 
 ::: warning GPT-5.6 PTU-M Ethical-Wall Note
-Because **GPT-5.6 on PTU-M** uses automatic prefix caching and does **not** support `prompt_cache_options.mode = "explicit"` or `prompt_cache_breakpoint` <span class="ev-badge ev-m">[M]</span>, workloads bound by strict Posture A ("zero client tokens cached") must either run on **GPT-6 / GPT-6.1 PTU-M**, route Posture A matters to a **Standard `5.6+`** deployment in `explicit` mode, or isolate restricted tiers in dedicated Azure subscriptions.
+Because **GPT-5.6 on PTU-M** uses automatic prefix caching and does **not** support `prompt_cache_options.mode = "explicit"` or `prompt_cache_breakpoint` <span class="ev-badge ev-m">[M]</span>, workloads bound by strict Posture A ("zero client tokens cached") must either run on **GPT-6 / GPT-6.1 / GPT-6.2 PTU-M**, route Posture A matters to a **Standard `5.6+`** deployment in `explicit` mode, or isolate restricted tiers in dedicated Azure subscriptions.
 :::
 
 ---
@@ -159,20 +159,24 @@ If middleware injects `engagement_code: "ENG-88412"` into `Pos 1` or sets `promp
 ### Reference KQL: Practice & Cost-Center Chargeback Rollup `[Arch]`
 
 ```kusto
-// Allocates Two-Regime Normalized Tokens across practice cost centers & PTU-M vs. Standard spillover legs
+// Allocates Two-Regime Normalized Tokens (<=272K & >272K, 30m & 12h writes) across practice cost centers & PTU-M vs. Standard spillover legs
 AppDependencies
 | where TimeGenerated > ago(30d) and Type == "AzureOpenAI"
 | extend cd = parse_json(Properties)
 | extend practice = tostring(cd["finops.practice"]), cost_center = tostring(cd["finops.cost_center"]),
          sku = tostring(cd["azure.deployment.sku"]), model_name = tostring(cd["gen_ai.request.model"]),
+         cache_ttl = tostring(coalesce(cd["gen_ai.prompt_cache.ttl"], "30m")),
          input_tok = tolong(cd["gen_ai.usage.input_tokens"]), output_tok = tolong(cd["gen_ai.usage.output_tokens"]),
          cached_tok = tolong(coalesce(cd["gen_ai.usage.cached_tokens"], 0)),
          write_tok = tolong(coalesce(cd["gen_ai.usage.cache_write_tokens"], 0))
-| extend uncached_tok = max_of(input_tok - cached_tok - write_tok, 0)
+| extend uncached_tok = max_of(input_tok - cached_tok - write_tok, 0),
+         ctx_mult = iff(input_tok > 272000, 2.0, 1.0),
+         out_wt = iff(input_tok > 272000, 7.5, 5.0),
+         write_wt = iff(cache_ttl == "12h", 2.50, 1.25)
 | extend norm_tok = case(
-         model_name has_any ("6.1", "6.2"), uncached_tok + 0.05 * cached_tok + 1.25 * write_tok + 5.0 * output_tok,
-         model_name has "gpt-6", uncached_tok + 0.10 * cached_tok + 1.25 * write_tok + 5.0 * output_tok,
-         (input_tok - cached_tok) + 6.0 * output_tok)
+         model_name matches regex @"(?i)gpt-6[.-][12]", ctx_mult * (uncached_tok + 0.05 * cached_tok + write_wt * write_tok) + out_wt * output_tok,
+         model_name matches regex @"(?i)gpt-6", ctx_mult * (uncached_tok + 0.10 * cached_tok + write_wt * write_tok) + out_wt * output_tok,
+         max_of(input_tok - cached_tok, 0) + 6.0 * output_tok)
 | summarize Calls = count(), TotalNormM = round(sum(norm_tok) / 1e6, 3),
             PtuNormM = round(sumif(norm_tok, sku == "PTU-M") / 1e6, 3),
             SpilloverStdNormM = round(sumif(norm_tok, sku != "PTU-M") / 1e6, 3),
@@ -212,12 +216,12 @@ Reserve annual **Global / Data Zone PTU-M** for your **P90 off-peak monthly conc
 
 ## 4. Workpaper-Grade Reproducibility Across Model Retirements {#4-workpaper-grade-reproducibility-across-model-retirements}
 
-In regulated assurance, tax, legal, and compliance workflows, LLM outputs support workpapers subject to Second-Line Risk, peer partner review, or external regulator inspection. Model transitions (`gpt-4.1` / `o3-mini` / `gpt-5.4` &rarr; `gpt-5.6` / `gpt-6` / `gpt-6.1`) must preserve **evidentiary defensibility**, not just aggregate benchmark scores.
+In regulated assurance, tax, legal, and compliance workflows, LLM outputs support workpapers subject to Second-Line Risk, peer partner review, or external regulator inspection. Model transitions (`gpt-4.1` / `o3-mini` / `gpt-5.4` &rarr; `gpt-5.6` / `gpt-6` / `gpt-6.1` / `gpt-6.2`) must preserve **evidentiary defensibility**, not just aggregate benchmark scores.
 
 ### Four Workpaper Defensibility Controls (`C-WP1`–`C-WP4`) `[Arch]` + `[Agree]`
 
 1. **`C-WP1` — Pin Immutable Model Snapshots Across Primary & Spillover Legs:**
-   Bind both the primary PTU-M deployment and the APIM Standard spillover deployment to the **exact same dated model version** (e.g., `gpt-5.6-terra` `2026-07-09` or `gpt-6.1-sol` `2026-09-29`, disabling auto-upgrade during active audit/filing cycles) and explicitly pin `reasoning.context` (`"current_turn"` vs. `"all_turns"`) <span class="ev-badge ev-m">[M]</span> so filing-cliff spillover never changes workpaper verdicts mid-engagement.
+   Bind both the primary PTU-M deployment and the APIM Standard spillover deployment to the **exact same dated model version** (e.g., `gpt-5.6-terra` `2026-07-09`, `gpt-6.1-sol` `2026-09-29`, or `gpt-6.2-sol` `2026-11-17`, disabling auto-upgrade during active audit/filing cycles) and explicitly pin `reasoning.context` (`"current_turn"` vs. `"all_turns"`) <span class="ev-badge ev-m">[M]</span> so filing-cliff spillover never changes workpaper verdicts mid-engagement.
 2. **`C-WP2` — KV Cache Output-Invariance Attestation:**
    Document in Second-Line Risk sign-off packets that Azure OpenAI prompt caching reuses exact precomputed attention states and **never alters output token probabilities or content** <span class="ev-badge ev-m">[M]</span>—eliminating any need to re-review cached vs. uncached runs separately.
 3. **`C-WP3` — Rubric Concordance & Isolated Citation Verifier Gate:**

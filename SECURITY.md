@@ -2,7 +2,7 @@
 
 ## Reporting a Security or Confidentiality Issue
 
-This repository contains sanitized reference architecture documentation, browser-only calculators (zero telemetry, zero backend calls), and MIT-licensed static analysis and telemetry kits.
+This repository contains sanitized reference architecture documentation, 100% client-side browser calculators (zero telemetry, zero backend calls; no workload inputs or prompts leave your browser), and MIT-licensed static analysis and telemetry kits.
 
 - **Do not** open a public issue containing proprietary customer details, credentials, subscription GUIDs, or internal URLs.
 - Report security issues, accidental confidential strings, or broken sanitization rules through GitHub's private Security Advisory tab for this repository.

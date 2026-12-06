@@ -1,6 +1,6 @@
 ---
 title: 03 · KV Mechanics & What Changes in GPT-5.6+
-description: Exact wire elements in the cached prefix, 1,024-token threshold, reasoning.context defaults, and generation capability matrix across GPT-5.6, GPT-6, and GPT-6.1.
+description: Exact wire elements in the cached prefix, 1,024-token threshold, reasoning.context defaults, Responses API tool rules, and generation capability matrix across GPT-5.6, GPT-6, GPT-6.1, and GPT-6.2.
 ---
 
 # 03 · KV-Tensor Mechanics & What Changes in GPT-5.6+
@@ -83,8 +83,9 @@ Key platform rules verified in Microsoft Learn <span class="ev-badge ev-m">[M]</
 | **`prompt_cache_key`** | Supported for routing related requests (`<=~15 RPM/key` <span class="ev-badge ev-m">[M]</span>). | Supported &amp; recommended; preserve defensive `>15 RPM` sharding <span class="ev-badge ev-arch">[Arch]</span> <span class="ev-badge ev-val">[Validate]</span>. | Supported &amp; recommended; preserve defensive `>15 RPM` sharding <span class="ev-badge ev-arch">[Arch]</span> <span class="ev-badge ev-val">[Validate]</span>. |
 | **Explicit breakpoints** (`prompt_cache_breakpoint`) | **Not supported** (returns HTTP `400` if sent). | **Standard:** Supported on Responses, Chat Completions &amp; Decisions API (up to 4 writes).<br>**PTU-M:** **Not supported**. | **Standard &amp; PTU-M:** **Supported** on Responses, Chat Completions &amp; Decisions API (up to 4 new writes, 50 read candidates). |
 | **Cache mode control** (`prompt_cache_options.mode`) | Not available (returns HTTP `400`). | Standard: `implicit` (default) or `explicit` (disables caching if no breakpoints set). | Standard & PTU-M: `implicit` or `explicit` mode supported. |
-| **Retention control** | `prompt_cache_retention`: `in_memory` (default `<=5.4`) or `24h` (default `5.5`). | `prompt_cache_options.ttl` sets minimum lifetime: `30m` (default) or `12h` (Responses API). Legacy field deprecated. | `prompt_cache_options.ttl`: `30m` (default) or `12h` on supported Responses API deployments. |
-| **Write billing & `reasoning.context`** | No extra charge to write to cache; `reasoning.context` defaults to `current_turn`. | **Cache writes can incur charges** (`12h` billed from **Nov 1, 2026**); `reasoning.context` defaults to `all_turns`. | **Cache writes incur charges** by TTL and count at `1.25x`/`2.5x` in PTU normalized weights; `reasoning.context` defaults to `all_turns`. |
+| **Retention control** | `prompt_cache_retention`: `in_memory` (default `<=5.4`) or `24h` (default `5.5`). | `prompt_cache_options.ttl` sets minimum lifetime: `30m` (default) or `12h` (Responses &amp; Decisions API). Legacy field deprecated. | `prompt_cache_options.ttl`: `30m` (default) or `12h` on supported Responses &amp; Decisions API deployments. |
+| **Function tools + reasoning** | Chat Completions &amp; Responses API. | Chat Completions allows `tools` if `reasoning_effort` is omitted or `"none"`; use **Responses API** for explicit reasoning effort + tools. | **`gpt-6-astra`, `6.1-sol`, `6.2-astra`, `6.2-sol`:** function tools work **only on Responses API** (Chat Completions fails and rejects `"none"`). `gpt-6-sol/luna` &amp; `6.1-terra` require `"none"` on Chat Completions. |
+| **Write billing & `reasoning.context`** | No extra charge to write to cache; `reasoning.context` defaults to `current_turn`. | **Cache writes can incur charges** (`12h` billed from **Nov 1, 2026**); `reasoning.context` defaults to `all_turns`. | **Cache writes incur charges** by TTL and count at `1.25x`/`2.5x` (`<=272K`) in PTU normalized weights; `reasoning.context` defaults to `all_turns`. |
 | **Usage telemetry** | `prompt_tokens_details.cached_tokens` | `cached_tokens` (reads) + `cache_write_tokens` (writes on Standard). | `cached_tokens` (reads) + `cache_write_tokens` (writes). |
 
 ::: warning Why Teams Observed "0% Cache Hits or TPM Spikes" on Un-Tuned GPT-5.6 Upgrades

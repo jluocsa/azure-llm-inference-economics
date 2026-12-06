@@ -1,5 +1,5 @@
-name: 'Azure LLM Inference Economics — Prompt Caching Linter (PCR001-PCR006)'
-description: 'Zero-dependency AST + regex CI gate detecting Azure OpenAI / Microsoft Foundry prompt-caching anti-patterns (PCR001-PCR006).'
+name: 'Azure LLM Prompt Caching Linter (PCR001-PCR006)'
+description: 'Zero-dependency AST + regex CI gate for Azure OpenAI / Microsoft Foundry prompt-caching anti-patterns (PCR001-PCR006).'
 author: 'Frontier LLM Inference Economics Contributors'
 branding:
   icon: 'shield'
@@ -38,8 +38,21 @@ runs:
         INPUT_FAIL: ${{ inputs.fail-on-findings }}
         INPUT_ANNOTATE: ${{ inputs.annotate }}
         LINTER_PATH: ${{ github.action_path }}/docs/public/kits/pcr_lint.py
+        PYTHONUTF8: '1'
+        PYTHONIOENCODING: 'utf-8'
       run: |
-        python3 - <<'PY'
+        PYTHON_BIN=""
+        for candidate in python3 python; do
+          if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c "import sys; assert sys.version_info >= (3, 9)" >/dev/null 2>&1; then
+            PYTHON_BIN="$candidate"
+            break
+          fi
+        done
+        if [ -z "$PYTHON_BIN" ]; then
+          echo "::error title=PCR000::Python 3.9+ is required to run pcr_lint.py (add actions/setup-python@v5 if unavailable on this runner)." >&2
+          exit 1
+        fi
+        "$PYTHON_BIN" - <<'PY'
         import json
         import os
         import shlex

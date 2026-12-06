@@ -1,6 +1,6 @@
 ---
 title: "White Paper · Model Migration Readiness: Prompt Caching on GPT-5.6 & Later"
-description: Consolidated single-page architecture white paper covering stateless agent hydration, GPT-5.6 / GPT-6 / GPT-6.1 prompt caching mechanics, two-regime PTU sizing economics, Scope × Volatility prefix engineering, and 7-layer CI/OTel release gates.
+description: Consolidated single-page architecture white paper covering stateless agent hydration, GPT-5.6 / GPT-6 / GPT-6.1 / GPT-6.2 prompt caching mechanics, two-regime PTU sizing economics, Scope × Volatility prefix engineering, and 7-layer CI/OTel release gates.
 ---
 
 # Model Migration Readiness: Prompt Caching on GPT-5.6 & Later
@@ -21,7 +21,7 @@ description: Consolidated single-page architecture white paper covering stateles
   stepLabel="SINGLE-PAGE ARCHITECTURE EDITION"
   readTime="10 min full · 2 min scan"
   problem="Architecture reviews and offline sign-off workflows often require the entire playbook consolidated in one searchable, print-ready document."
-  takeaway="Consolidates Playbook 01's thesis, diagrams, two-regime PTU math, Pos 1–6 ordering, CI/KQL gates, and R1–R6 Microsoft Learn sources."
+  takeaway="Consolidates the 15-chapter playbook's thesis, diagrams, two-regime PTU math (GPT-5.6 through GPT-6.2), Pos 1–6 ordering, CI/KQL gates, and R1–R6 Microsoft Learn sources."
   csaUse="Click 'Print / Save as PDF' above to generate a clean briefing PDF, or jump directly to a workstream via Quick Topic Navigation below."
 />
 
@@ -39,7 +39,7 @@ description: Consolidated single-page architecture white paper covering stateles
 This paper **does not duplicate or replace** [Microsoft Learn's Prompt Caching specification](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/prompt-caching) or the [Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/). Product facts are cited directly back to Microsoft Learn (<span class="ev-badge ev-m">[M]</span>). What this white paper adds is the **operational cross-service cutover layer**: `Pos 1–6` stateless agent prefix engineering, the APIM + GPT-5.6 PTU-M SKU-rewriting seam, regulated ethical-wall &amp; `71%` modeled filing-cliff TCO math, and executable CI (`pcr_lint.py`), 2-pass DeepEval, and App Insights KQL release gates (`C1–C15`).
 :::
 
-Enterprise AI applications—such as **rubric-scoring / control-evaluation agents** and multi-node document-review workflows—assemble multi-thousand-token prompts combining system policies, skill catalogs, tool schemas, workspace context cards, and retrieved grounding evidence. Migrating these workloads from `gpt-4.x` or `o3-mini` to **GPT-5.6, GPT-6, and GPT-6.1** without explicit prefix engineering causes cache misses, a **2.56× spike in deployed PTU draw** (`170 → 435 PTUs` at the 5-PTU increment; `2.60×` raw TPM), higher time-to-first-token (TTFT) latency, and unamortized cache-write charges.
+Enterprise AI applications—such as **rubric-scoring / control-evaluation agents** and multi-node document-review workflows—assemble multi-thousand-token prompts combining system policies, skill catalogs, tool schemas, workspace context cards, and retrieved grounding evidence. Migrating these workloads from `gpt-4.x` or `o3-mini` to **GPT-5.6, GPT-6, GPT-6.1, and GPT-6.2** without explicit prefix engineering causes cache misses, a **2.56× spike in deployed PTU draw** (`170 → 435 PTUs` at the 5-PTU increment; `2.60×` raw TPM), higher time-to-first-token (TTFT) latency, and unamortized cache-write charges.
 
 1. **Prompt caching remains active on GPT-5.6+**, introducing an explicit control surface (`prompt_cache_key`, `prompt_cache_options`, `prompt_cache_breakpoint`), TTL-tiered cache-write billing (`12h` billed from November 1, 2026), and a default `reasoning.context = "all_turns"` setting on GPT-5.6 and GPT-6 that amplifies multi-turn token volume <span class="ev-badge ev-m">[M]</span>.
 2. **Deployment SKU dictates available controls:** Explicit breakpoints work on **Standard 5.6+** and **PTU-M GPT-6+**, whereas **GPT-5.6 on PTU-M does not support breakpoints** and relies on strict prefix ordering + `prompt_cache_key` <span class="ev-badge ev-m">[M]</span>.
@@ -51,7 +51,7 @@ Enterprise AI applications—such as **rubric-scoring / control-evaluation agent
 | **Does implicit caching continue to apply on GPT-5.6+, or is explicit configuration required?** | `implicit` mode remains default <span class="ev-badge ev-m">[M]</span>, but GPT-5.6+ bills for cache writes, defaults `reasoning.context` to `all_turns` (on 5.6 and 6), and relies on key-assisted routing. Always set `prompt_cache_key` and enforce static-first prefix ordering. |
 | **How should prompts be structured when tools, instructions, and retrieved context coexist?** | Align prompt assembly with **Scope × Volatility** <span class="ev-badge ev-arch">[Arch]</span>: (1) `response_format` + `T0` system/skill definitions, (2) sorted `tools[]`, (3) static domain methodology, (4) `L2` workspace card, (5) `L1` persona + append-only history, (6) live RAG/MCP & timestamps last. |
 | **How do explicit cache breakpoints work, and where should they be placed?** | `prompt_cache_breakpoint: {"mode":"explicit"}` marks the end of a reusable prefix (`>=1,024` tokens) <span class="ev-badge ev-m">[M]</span>. Supported on Standard 5.6+ and PTU-M GPT-6+, **not on GPT-5.6 PTU-M**. Place Breakpoint #1 after `T0` static instructions/tools and Breakpoint #2 after the `L2` workspace card. |
-| **How do cache hits and misses affect PTU sizing and TPM rate limits?** | On pre-GPT-6 PTU-M (incl. GPT-5.6), cached tokens consume **0% PTU capacity**; on GPT-6/6.1 PTU-M, cached reads weigh `0.1x` / `0.05x` vs. `1.25x` for writes <span class="ev-badge ev-m">[M]</span>. Dropping from 80% to 0% cache hits spikes deployed PTU draw by **2.56×** (`170 → 435 PTUs`). |
+| **How do cache hits and misses affect PTU sizing and TPM rate limits?** | On pre-GPT-6 PTU-M (incl. GPT-5.6), cached tokens consume **0% PTU capacity**; on GPT-6 / 6.1 / 6.2 PTU-M, cached reads weigh `0.10x` / `0.05x` vs. `1.25x` (`30m`) or `2.50x` (`12h`) for writes <span class="ev-badge ev-m">[M]</span>. Dropping from 80% to 0% cache hits spikes deployed PTU draw by **2.56×** (`170 → 435 PTUs`). |
 | **How can platform governance prevent un-cached code from promoting?** | Enforce `PCR001–006` static AST/regex lint rules in Layer 1 CI, a 2-pass DeepEval cache contract assertion in Layer 2 Prompt Evals, and two-regime App Insights KQL gates in Layer 7 Observability. |
 
 ---
@@ -112,12 +112,13 @@ Production enterprise agent platforms follow a **Model 2 stateless web backend p
 
 Azure OpenAI evaluates the rendered prefix in strict wire order: **(1)** structured outputs schema (`response_format`), **(2)** `system` / `developer` messages, **(3)** `tools[]` definitions, and **(4)** conversation messages & multimodal blocks <span class="ev-badge ev-m">[M]</span>. Every cache hit requires **`>=1,024` identical leading tokens**; the legacy 128-token rounding on `<=5.5` **no longer applies on GPT-5.6+**.
 
-| Capability | Before GPT-5.6 (`gpt-4.1`–`5.5`, `o3-mini`) | GPT-5.6 Family (`gpt-5.6-sol/terra/luna`) | GPT-6 & Newer (`gpt-6-astra/sol/luna`, `6.1-sol`) |
+| Capability | Before GPT-5.6 (`gpt-4.1`–`5.5`, `o3-mini`) | GPT-5.6 Family (`gpt-5.6-sol/terra/luna`) | GPT-6 & Newer (`gpt-6-*`, `6.1-sol`, `6.2-sol/astra`) |
 | :--- | :--- | :--- | :--- |
 | **Automatic prefix caching** | Enabled by default on supported operations. | Enabled by default (`implicit` mode); pair with `prompt_cache_key`. | Enabled by default (`implicit` mode); full explicit control available. |
-| **Explicit breakpoints** (`prompt_cache_breakpoint`) | **Not supported** (returns HTTP `400` if sent). | **Standard:** Supported (up to 4 writes).<br>**PTU-M:** **Not supported**. | **Standard & PTU-M:** **Supported** (up to 4 new writes, 50 read candidates). |
-| **Retention / TTL control** | `prompt_cache_retention`: `in_memory` (`<=5.4`) or `24h` (`5.5` default). | `prompt_cache_options.ttl`: `30m` (default) or `12h` (Responses API). Legacy field deprecated. | `prompt_cache_options.ttl`: `30m` (default) or `12h` (Responses API). |
-| **Write billing & `reasoning.context`** | No cache-write charge; `reasoning.context` defaults to `current_turn`. | **Cache writes can incur charges** (`12h` billed from **Nov 1, 2026**); `reasoning.context` defaults to `all_turns`. | **Cache writes incur charges** and count at `1.25x`/`2.5x` in PTU normalized weights; `reasoning.context` defaults to `all_turns`. |
+| **Explicit breakpoints** (`prompt_cache_breakpoint`) | **Not supported** (returns HTTP `400` if sent). | **Standard:** Supported on Responses, Chat Completions &amp; Decisions API (up to 4 writes).<br>**PTU-M:** **Not supported**. | **Standard & PTU-M:** **Supported** on Responses, Chat Completions &amp; Decisions API (up to 4 new writes, 50 read candidates). |
+| **Retention / TTL control** | `prompt_cache_retention`: `in_memory` (`<=5.4`) or `24h` (`5.5` default). | `prompt_cache_options.ttl`: `30m` (default) or `12h` (Responses &amp; Decisions API). Legacy field deprecated. | `prompt_cache_options.ttl`: `30m` (default) or `12h` (Responses &amp; Decisions API). |
+| **Function tools + reasoning** | Chat Completions &amp; Responses API. | Chat Completions allows tools when `reasoning_effort` is omitted or `"none"`; use **Responses API** for explicit reasoning effort + tools. | **`gpt-6-astra`, `6.1-sol`, `6.2-astra`, `6.2-sol`:** function tools work **only on Responses API** (Chat Completions fails and rejects `"none"`). `gpt-6-sol/luna` &amp; `6.1-terra` require `"none"` on Chat Completions. |
+| **Write billing & `reasoning.context`** | No cache-write charge; `reasoning.context` defaults to `current_turn`. | **Cache writes can incur charges** (`12h` billed from **Nov 1, 2026**); `reasoning.context` defaults to `all_turns`. | **Cache writes incur charges** and count at `1.25x`/`2.5x` (`<=272K`) in PTU normalized weights; `reasoning.context` defaults to `all_turns`. |
 | **Usage telemetry** | `prompt_tokens_details.cached_tokens` | `cached_tokens` + `cache_write_tokens` (Standard). | `cached_tokens` + `cache_write_tokens`. |
 
 ---
@@ -130,9 +131,9 @@ Azure OpenAI evaluates the rendered prefix in strict wire order: **(1)** structu
 | `gpt-5.6-terra` (2026-07-09) | **3,000** | `15` \| `15` | `5` \| `5` | Output ratio `6x`; cached input deducted **100%** (`0` PTU draw). |
 | `gpt-5.6-sol` (2026-07-09) | **1,200** | `15` \| `15` | `5` \| `5` | Output ratio `6x`; cached input deducted **100%** (`0` PTU draw). |
 | `gpt-5.4` / `5.4-mini` | **2,400** / **7,900** | `15` \| `50` / `25` | `5` \| `50` / `25` | Output ratio `6x`; cached input deducted **100%** (baseline). |
-| `gpt-6-astra` (2026-09-03) | **600** | `15` \| `25` | `5` \| `25` | Normalized weights: input `1.0`, cached read `0.1`, write `1.25`, output `5.0`. |
-| `gpt-6-luna` (2026-09-22) | **59,400** | `15` \| `15` | `5` \| `5` | Normalized weights: input `1.0`, cached read `0.1`, write `1.25`, output `5.0`. |
-| `gpt-6-sol` (2026-09-22) | **3,000** | `15` \| `15` | `5` \| `5` | Normalized weights: input `1.0`, cached read `0.1`, write `1.25`, output `5.0`. |
+| `gpt-6-astra` (2026-09-03) | **600** | `15` \| `25` | `5` \| `25` | Normalized weights: input `1.0`, cached read `0.1`, write `1.25` (`30m`) / `2.5` (`12h`), output `5.0`. |
+| `gpt-6-luna` (2026-09-22) | **59,400** | `15` \| `15` | `5` \| `5` | Normalized weights: input `1.0`, cached read `0.1`, write `1.25` (`30m`) / `2.5` (`12h`), output `5.0`. |
+| `gpt-6-sol` (2026-09-22) | **3,000** | `15` \| `15` | `5` \| `5` | Normalized weights: input `1.0`, cached read `0.1`, write `1.25` (`30m`) / `2.5` (`12h`), output `5.0`. |
 | `gpt-6.1-sol` (2026-09-29) | **3,000** | `15` \| `25` | `5` \| `25` | Normalized weights: input `1.0`, **cached read `0.05`**, write `1.25` (`30m`) / `2.5` (`12h`), output `5.0`. |
 | **`gpt-6.2-sol` (2026-11-17)** | **2,950** | `15` \| `25` | `5` \| `25` | Normalized weights: input `1.0`, **cached read `0.05`**, write `1.25` (`30m`) / `2.5` (`12h`), output `5.0` (`99% > 50 TPS`). |
 | **`gpt-6.2-astra` (2026-11-17)** | **750** | `15` \| `25` | `5` \| `25` | Normalized weights: input `1.0`, **cached read `0.05`**, write `1.25` (`30m`) / `2.5` (`12h`), output `5.0` (`99% > 40 TPS`). |
@@ -148,11 +149,11 @@ Azure OpenAI evaluates the rendered prefix in strict wire order: **(1)** structu
 
 ## 05 · Cache Write/Read Break-Even Economics & Node Archetypes {#sec-05}
 
-For a reusable prefix `P >= 1,024` tokens written once (`w_write = 1.25`) and read `k` subsequent times within its TTL (`w_read = 0.10` on GPT-6, `0.05` on `gpt-6.1-sol`), effective weight per prefix token is **`C(k) = (1.25 + k × w_read) ÷ (k + 1)`**:
+For a reusable prefix `P >= 1,024` tokens written once at short-context weight `w_write` (`1.25` for `30m` TTL; `2.50` for `12h` TTL) and read `k` subsequent times within its TTL (`w_read = 0.10` on GPT-6; `0.05` on `gpt-6.1-sol`, `gpt-6.2-sol`, and `gpt-6.2-astra`), effective weight per prefix token is **`C(k) = (w_write + k × w_read) ÷ (k + 1)`**:
 
-- **`k = 0` (One-shot miss):** `1.25x` (**+25% penalty**) → disable caching via `prompt_cache_options: {"mode":"explicit"}` with zero breakpoints.
-- **`k = 1` (Single reuse):** `0.675x` on GPT-6 / `0.650x` on `6.1-sol` (**−32.5% to −35% net**) → **break-even is reached on the very first cache read**.
-- **`k = 10` (Production gate SLO `[Agree]`):** `0.205x` on GPT-6 / `0.159x` on `6.1-sol` (**−79.5% to −84.1% net**).
+- **`k = 0` (One-shot miss):** `1.25x` (`30m`, **+25% penalty**) or `2.50x` (`12h`, **+150% penalty**) → disable caching via `prompt_cache_options: {"mode":"explicit"}` with zero breakpoints.
+- **`k = 1` (Single reuse):** `30m` drops to `0.675x` (GPT-6) / `0.650x` (`6.1`/`6.2`, **−32.5% to −35% net** — break-even at **`k = 1`**), while `12h` is still `1.300x` / `1.275x` (**+27.5% to +30% penalty** — `12h` requires **`k >= 2` reads** to break even: `0.900x` / `0.867x`).
+- **`k = 10` (Production gate SLO `[Agree]`):** `30m` drops to `0.205x` (GPT-6) / `0.159x` (`6.1`/`6.2`, **−79.5% to −84.1% net**); `12h` drops to `0.318x` / `0.273x` (**−68.2% to −72.7% net**).
 
 | Agent Node Archetype | Typical Prefix | Primary Migration Risk | Target Share <span class="ev-badge ev-agree">[Agree]</span> | Prescription |
 | :--- | :--- | :--- | :--- | :--- |
@@ -163,7 +164,7 @@ For a reusable prefix `P >= 1,024` tokens written once (`w_write = 1.25`) and re
 | **5. Tool-Calling Orchestrator** | `2k–5.5k` tok | Per-turn tool filtering / unsorted `tools[]` | **65%–80%** | Pin stable toolset per skill; sort `tools[]` by function name. |
 | **6. Groundedness Verifier** | `1.5k–3.2k` tok | Sharing generator's `prompt_cache_key` | **70%–85%** | Dedicated verifier key; pin `reasoning.context: "current_turn"`. |
 | **7. Multi-Turn Rewriter** | `1.2k–4k` tok | Sliding-window truncation & `all_turns` bloat | **65%–80%** | Append-only turns in Pos 5; pin `reasoning.context: "current_turn"`. |
-| **8. Short-Prefix Extractor** | `<1,024` tok | Paying `1.25x` write weight with zero reads | **N/A** | Set `prompt_cache_options: {"mode":"explicit"}` with zero breakpoints. |
+| **8. Short / One-Shot Extractor** | `<1,024` tok or unique one-shot | `<1,024t` cannot cache `[M]`; unique `>=1,024t` one-shots risk `1.25x`/`2.50x` write weight | **N/A** | Set `prompt_cache_options: {"mode":"explicit"}` with zero breakpoints. |
 
 ---
 
@@ -220,7 +221,7 @@ For a reusable prefix `P >= 1,024` tokens written once (`w_write = 1.25`) and re
   </svg>
 </div>
 
-Keep `{"role": "system"}` + sorted `tools[]` **100% Global `T0`** so `tools[]` caches across all workspaces and users, and inject `L2` (workspace) and `L1` (user) as a leading `developer` context message ahead of append-only `*history`:
+Keep a **single** leading `"role": "developer"` message (per Microsoft Learn reasoning-model guidance, **never combine `"role": "system"` and `"role": "developer"` in the same API request** <span class="ev-badge ev-m">[M]</span>), placing `T0` instructions first (Breakpoint #1) ahead of scoped `L2` (Breakpoint #2) and `L1` content blocks, followed by append-only `*history` and Pos 6 live grounding:
 
 ```python
 import json
@@ -241,12 +242,13 @@ def build_messages_cache_ready(
     l1_block = {"type": "text", "text": json.dumps(l1_persona_card, sort_keys=True)}     # Pos 5a (shared per user_id)
 
     if supports_explicit_breakpoints:
-        t0_block["prompt_cache_breakpoint"] = {"mode": "explicit"}  # Breakpoint #1: global T0 + tools[] reuse
+        t0_block["prompt_cache_breakpoint"] = {"mode": "explicit"}  # Breakpoint #1: global T0 + sorted tools[] reuse
         l2_block["prompt_cache_breakpoint"] = {"mode": "explicit"}  # Breakpoint #2: workspace-wide L2 reuse
 
+    # Note: Use "developer" consistently (never mix "system" and "developer" roles in the same request [M]).
+    # For the Responses API (/openai/v1/responses), use block type "input_text" instead of "text".
     return [
-        {"role": "system", "content": [t0_block]},
-        {"role": "developer", "content": [l2_block, l1_block]},
+        {"role": "developer", "content": [t0_block, l2_block, l1_block]},
         *history,
         {"role": "user", "content": f"<retrieved_grounding>\n{rag_chunks}\n</retrieved_grounding>\n\n{query}"},
     ]
@@ -256,7 +258,7 @@ def build_messages_cache_ready(
 
 ## 07 · Wire Controls, `>15 RPM` Sharding & APIM Spillover {#sec-07}
 
-- **Deterministic Sharded Key (`[M]` + `[Arch]`):** Format keys as `{app}:{node_or_skill}:{prompt_ver}:shard-{0..N-1}` where `N = max(1, ceil(Peak_RPM / 12))`, routing turns via `hash(thread_id) % N` so per-key traffic stays below the `~15 RPM` partition threshold without embedding `user_id` or `uuid4()`.
+- **Deterministic Sharded Key (`[M]` pre-5.6 · `[Arch]` `[Validate]` 5.6+):** Microsoft Learn documents the `~15 RPM` per-key overflow threshold on pre-GPT-5.6 models and includes `prompt_cache_key` in GPT-5.6+ examples. Format keys as `{app}:{node_or_skill}:{prompt_ver}:shard-{0..N-1}` where `N = max(1, ceil(Peak_RPM / 12))`, routing turns via `hash(thread_id) % N` without embedding `user_id` or `uuid4()`.
 - **Breakpoint Budgets (`[M]`):** Up to **4 new cache writes**/request (`3` explicit + `1` automatic latest-message write in `implicit` mode; `4` explicit in `explicit` mode) and **50 read candidates** across history.
 - **APIM SKU-Aware Spillover (`[Arch]`):** Size base PTU-M below `~60–70%` saturation; preserve `prompt_cache_key` across both legs; strip unsupported `prompt_cache_breakpoint` / `prompt_cache_options` fields when forwarding to a **GPT-5.6 PTU-M** backend while keeping them intact on Standard spillover and GPT-6+ PTU-M; honor `Retry-After` on HTTP `429`.
 
@@ -283,7 +285,7 @@ def build_messages_cache_ready(
     <rect x="434" y="8" width="260" height="44" rx="5" fill="#eaf7f5" stroke="#16858a"/>
     <text x="442" y="24" font-size="9.2" font-weight="700" fill="#0e7279">Primary: Provisioned (PTU-M) Deployment</text>
     <text x="442" y="37" font-size="8.1" fill="#355d65">Sized with burst headroom; 0% cached draw on</text>
-    <text x="442" y="47" font-size="8.1" fill="#355d65">5.6 PTU-M; 0.1x / 0.05x read weight on GPT-6 / 6.1</text>
+    <text x="442" y="47" font-size="8.1" fill="#355d65">5.6 PTU-M; 0.1x / 0.05x read weight on GPT-6 / 6.1 / 6.2</text>
     <rect x="434" y="58" width="260" height="44" rx="5" fill="#fff7eb" stroke="#be7730"/>
     <text x="442" y="74" font-size="9.2" font-weight="700" fill="#8a4b0f">Spillover: Standard (PAYG) Deployment</text>
     <text x="442" y="87" font-size="8.1" fill="#8a4b0f">Absorbs burst traffic above PTU ceiling; honors explicit</text>
@@ -310,8 +312,8 @@ Copy-ready PR template available at [`C1–C15` Migration Readiness PR Checklist
 | # | Scope | Readiness Criterion | Evidence / Gate |
 | :--- | :--- | :--- | :--- |
 | **C1** | `ALL` | Documented stable prefix boundary (`>=1,024` tokens) mapped to Pos 1–6 (`T0 → L2 → L1 → Tail`). | Architecture spec |
-| **C2** | `ALL` | Pos 1–3 system instructions & `response_format` contain zero timestamps, user IDs, or request GUIDs. | `PCR002` CI lint |
-| **C3** | `ALL` | `tools[]` sorted by name and serialized with canonical JSON key order (`sort_keys=True`). | `PCR003` unit test |
+| **C2** | `ALL` | Pos 1–3 developer/system instructions & `response_format` contain zero timestamps, user IDs, or request GUIDs (never mix `system` + `developer`). | `PCR002` CI lint |
+| **C3** | `ALL` | `tools[]` sorted by name and serialized with `sort_keys=True`; Responses API used for tools on `6-astra`, `6.1-sol`, `6.2-sol/astra`. | `PCR003` unit test |
 | **C4** | `ALL` | Dynamic RAG chunks, live MCP outputs, and current user query placed at Pos 6 (tail). | `PCR004` CI lint |
 | **C5** | `ALL` | Multi-turn checkpointed conversation history is strictly append-only within a session window. | Layer 3 replay test |
 | **C6** | `ALL` | `prompt_cache_key` set on every GPT-5.6+ call (`{app}:{node}:{ver}`), excluding per-user/request GUIDs. | `PCR001` CI lint |
@@ -319,9 +321,9 @@ Copy-ready PR template available at [`C1–C15` Migration Readiness PR Checklist
 | **C8** | `STD / 6+` | Explicit `prompt_cache_breakpoint` placed after Pos 3 (`>=1,024t`) and optionally Pos 4 (`<=4` writes). | `PCR005` wire check |
 | **C9** | `PTU 5.6` | GPT-5.6 PTU-M leg strips unsupported breakpoint/options fields while preserving `prompt_cache_key`. | APIM / SKU adapter |
 | **C10** | `ALL` | `prompt_cache_options.ttl` (`30m` vs `12h`), `reasoning.context` (`current_turn` vs `all_turns`), and `R/W >=10:1` verified. | Layer 2 eval report |
-| **C11** | `ALL` | `cached_tokens`, `cache_write_tokens`, `prompt_cache_key`, and TTFT emitted via metadata-only OTel spans. | `PCR006` / Layer 7 |
+| **C11** | `ALL` | `cached_tokens`, `cache_write_tokens`, `prompt_cache_key`, `gen_ai.prompt_cache.ttl`, and TTFT emitted via metadata-only OTel spans. | `PCR006` / Layer 7 |
 | **C12** | `ALL` | 2-pass DeepEval golden set (50–200 cases) passes hit rate `>=80%`, share `>=60%`, TTFT, and quality parity. | 2-pass eval report |
-| **C13** | `ALL` | Peak concurrency load test passes below `60–70%` PTU queuing saturation with zero unexpected HTTP `429`s. | Load report |
+| **C13** | `ALL` | Peak concurrency load test passes below `60–70%` PTU queuing saturation with zero caller-visible HTTP `429`s. | Load report |
 | **C14** | `ALL` | PTU capacity model updated from measured `DeployPeakNormTPM` and model-specific normalized weights. | FinOps PTU sheet |
 | **C15** | `ALL` | Readiness record verified and signed off across architecture, platform, and capacity workstreams. | Release sign-off |
 
@@ -332,8 +334,8 @@ Copy-ready PR template available at [`C1–C15` Migration Readiness PR Checklist
 *Last verified against published Microsoft Learn documentation: **2026-12-05**.*
 
 - **R1 · Prompt caching in Azure OpenAI (`[M]`):** <https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/prompt-caching>
-- **R2 · Azure OpenAI Service pricing (`[M]`):** <https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/>
+- **R2 · Azure OpenAI Service pricing (`[M]`):** <https://azure.microsoft.com/en-us/pricing/details/azure-openai/>
 - **R3 · Determine PTU sizing for a workload (`[M]`):** <https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/provisioned-throughput-sizing>
 - **R4 · Foundry Models region & provisioned availability (`[M]`):** <https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability?pivots=provisioned>
 - **R5 · Azure OpenAI reasoning models (`[M]`):** <https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning#preserve-reasoning-across-calls> · [Microsoft Q&A #5942997](https://learn.microsoft.com/en-us/answers/questions/5942997/gpt-5-6-implicit-prompt-caching-and-explicit-promp)
-- **R6 · Use a gateway in front of multiple model deployments (`[M]`):** <https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/azure-openai-gateway-multi-backend>
+- **R6 · Use a gateway in front of multiple model deployments (`[M]`):** <https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/generative-ai-gateway-multiple-models>

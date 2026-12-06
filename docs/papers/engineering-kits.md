@@ -1,6 +1,6 @@
 ---
 title: "Copy-Ready Engineering Kits · PCR001–006 Linter & Two-Regime KQL Gate"
-description: Previewable, copy-ready Python static AST/regex linter (pcr_lint.py) and Application Insights two-regime KQL release gate for GPT-5.6, GPT-6, and GPT-6.1 migrations.
+description: Previewable, copy-ready Python static AST/regex linter (pcr_lint.py) and Application Insights two-regime KQL release gate for GPT-5.6, GPT-6, GPT-6.1, and GPT-6.2 migrations.
 ---
 
 <script setup>
@@ -35,8 +35,17 @@ Zero-dependency Python 3 AST + regex scanner checking Python, TypeScript, JavaSc
 ### Run in Local Dev or Pull-Request CI
 
 ```bash
-python3 pcr_lint.py ./src
+python3 pcr_lint.py --self-test
 python3 pcr_lint.py ./src --json
+```
+
+Or add the reusable composite GitHub Action directly to `.github/workflows/pcr-lint.yml` (runs on Linux, macOS, and Windows runners):
+
+```yaml
+- uses: actions/checkout@v4
+- uses: jluocsa/azure-llm-inference-economics@v1 # or pin @v1.0.0 for immutable releases
+  with:
+    paths: './src'
 ```
 
 Raw CLI download: <a :href="withBase('/kits/pcr_lint.py')" download target="_blank" rel="noopener"><strong><code>Download pcr_lint.py</code></strong></a>

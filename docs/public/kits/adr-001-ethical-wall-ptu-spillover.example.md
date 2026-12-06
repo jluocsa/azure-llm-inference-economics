@@ -11,12 +11,12 @@ SANITIZED REFERENCE EXAMPLE (ILLUSTRATIVE ONLY):
 | :--- | :--- |
 | **ADR ID** | `ADR-001` |
 | **Status** | `Accepted (Provisional — Open [Validate])` |
-| **Date** | `2026-11-18` (Last updated: `2026-11-18`) |
+| **Date** | `2026-12-05` (Last updated: `2026-12-05`) |
 | **Workload / Service** | `regulated-advisory-workbench` (Model 2 stateless multi-node control-evaluation platform) |
 | **Target Model, SKU & Region** | `gpt-6-sol` (`2026-09-22`), Data Zone `PTU-M` primary (`110 PTUs`) + Data Zone Standard PAYG spillover behind Azure APIM |
 | **Decision Owners (Roles)** | Solution Architect Lead, Platform & APIM Lead, Second-Line Risk Reviewer, FinOps Capacity Lead |
-| **Hub Playbook & Controls** | Playbook 01 (`C1–C15`) & Regulated Multi-Engagement Profile (`C-WP1–C-WP4`) |
-| **Learn Constraints Verified** | `2026-11-18` (`[M]` verified against Microsoft Learn R1–R6) |
+| **Playbook & Controls** | Prompt Caching & PTU Readiness Playbook (`C1–C15`) & Regulated Multi-Engagement Profile (`C-WP1–C-WP4`) |
+| **Learn Constraints Verified** | `2026-12-05` (`[M]` verified against Microsoft Learn R1–R6) |
 
 ---
 
@@ -33,10 +33,10 @@ SANITIZED REFERENCE EXAMPLE (ILLUSTRATIVE ONLY):
 
 ## 2. Verified Platform Constraints (`[M]`)
 
-- `[M]` **Exact-prefix isolation & output invariance:** Azure OpenAI prompt caching reuses KV attention tensors only when the caller sends the exact character-for-character leading prefix (`>=1,024` tokens), never shares caches across Azure subscriptions, stays within the Data Zone/Regional deployment boundary, and has zero impact on output content — *Source: Microsoft Learn Prompt Caching (`R1`, verified `2026-11-18`)*.
-- `[M]` **PTU-M explicit breakpoint boundary:** `GPT-5.6` on `PTU-M` supports automatic prefix caching and `prompt_cache_key`, **not** `prompt_cache_options.mode = "explicit"` or `prompt_cache_breakpoint`. Explicit breakpoints on `PTU-M` are supported on **`GPT-6` and newer** (`gpt-6-*`, `gpt-6.1-*`) — *Source: Microsoft Learn Prompt Caching (`R1`, verified `2026-11-18`)*.
-- `[M]` **`gpt-6-sol` (`2026-09-22`) PTU-M sizing & short-context weights (`<=272K` input):** `3,000` Normalized TPM per PTU (`15` min PTUs, `5`-PTU increment), normalized token weights `1.0x` ordinary input, `0.10x` cached read, `1.25x` cache write, and `5.0x` output; `12h` TTL cache-write billing applies (effective Nov 1, 2026) — *Source: Microsoft Learn PTU Sizing & Pricing (`R2`, `R3`, verified `2026-11-18`)*.
-- `[M]` **Multi-turn reasoning default:** `gpt-5.6` and `gpt-6` default `reasoning.context` to `"all_turns"` (previously `"current_turn"` on `5.4`/`5.5`), amplifying multi-turn token consumption unless pinned explicitly — *Source: Microsoft Learn Reasoning Models (`R5`, verified `2026-11-18`)*.
+- `[M]` **Exact-prefix isolation & output invariance:** Azure OpenAI prompt caching reuses KV attention tensors only when the caller sends the exact character-for-character leading prefix (`>=1,024` tokens), never shares caches across Azure subscriptions, stays within the Data Zone/Regional deployment boundary, and has zero impact on output content — *Source: Microsoft Learn Prompt Caching (`R1`, verified `2026-12-05`)*.
+- `[M]` **PTU-M explicit breakpoint boundary:** `GPT-5.6` on `PTU-M` supports automatic prefix caching and `prompt_cache_key`, **not** `prompt_cache_options.mode = "explicit"` or `prompt_cache_breakpoint`. Explicit breakpoints on `PTU-M` are supported on **`GPT-6` and newer** (`gpt-6-*`, `gpt-6.1-*`, `gpt-6.2-*`) — *Source: Microsoft Learn Prompt Caching (`R1`, verified `2026-12-05`)*.
+- `[M]` **`gpt-6-sol` (`2026-09-22`) PTU-M sizing & short-context weights (`<=272K` input):** `3,000` Normalized TPM per PTU (`15` min PTUs, `5`-PTU increment), normalized token weights `1.0x` ordinary input, `0.10x` cached read, `1.25x` (`30m`) / `2.50x` (`12h`) cache write, and `5.0x` output; `12h` TTL cache-write billing applies (effective Nov 1, 2026) — *Source: Microsoft Learn PTU Sizing & Pricing (`R2`, `R3`, verified `2026-12-05`)*.
+- `[M]` **Multi-turn reasoning default:** `gpt-5.6` and `gpt-6` models default `reasoning.context` to `"all_turns"` (previously `"current_turn"` on `5.4`/`5.5`), amplifying multi-turn token consumption unless pinned explicitly — *Source: Microsoft Learn Reasoning Models (`R5`, verified `2026-12-05`)*.
 
 ---
 
@@ -89,14 +89,14 @@ We will migrate `regulated-advisory-workbench` to **`gpt-6-sol` (`2026-09-22`) D
 
 ## 6. Open `[Validate]` Items & Decision Blockers (What Is Still Open)
 
-*This ADR remains in **`Accepted (Provisional — Open [Validate])`** status until `VAL-1` through `VAL-4` are closed before Week 3 cutover sign-off (`C15`).*
+*This ADR remains in **`Accepted (Provisional — Open [Validate])`** status until `VAL-1` through `VAL-4` are closed before Phase 3 cutover sign-off (`C15`).*
 
 | ID | Open Item / Unverified Assumption (`[Validate]`) | Verification Probe / Kit | Owner Role | Blocking Gate | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `VAL-1` | Confirm `110 PTUs` Data Zone `gpt-6-sol` (`2026-09-22`) quota AND sufficient Data Zone Standard PAYG burst TPM quota (`>=1.0M` TPM headroom) in the target Azure region. | Foundry Quota Calculator + regional allocation check (`R4`) | Platform & Capacity Lead | Pre-Week 2 IaC Provisioning | `Open` |
-| `VAL-2` | Empirically verify on live `gpt-6-sol` Data Zone `PTU-M` that Posture A (`mode: "explicit"`, BP#1 at Pos 3) writes zero `Pos 4–6` tokens and achieves `>=80%` hit rate, `>=60%` cached share, and `>=10:1` R/W across `N = 20` shards. | 2-pass cache probe + `ptu-cache-release-gate.kql` | App Engineering Lead | Week 3 `C12` Eval Gate | `Open` |
+| `VAL-1` | Confirm `110 PTUs` Data Zone `gpt-6-sol` (`2026-09-22`) quota AND sufficient Data Zone Standard PAYG burst TPM quota (`>=2.0M` raw TPM headroom to cover `180 RPM` spillover × `10,500` prompt+output tokens plus `max_tokens` rate-limit estimation buffer, vs. `~990K` billed normalized TPM) in the target Azure region. | Foundry Quota Calculator + regional allocation check (`R4`) | Platform & Capacity Lead | Pre-Phase 2 IaC Provisioning | `Open` |
+| `VAL-2` | Empirically verify on live `gpt-6-sol` Data Zone `PTU-M` that Posture A (`mode: "explicit"`, BP#1 at Pos 3) writes zero `Pos 4–6` tokens and achieves `>=80%` hit rate, `>=60%` cached share, and `>=10:1` R/W across `N = 20` shards. | 2-pass cache probe + `ptu-cache-release-gate.kql` | App Engineering Lead | Phase 3 `C12` Eval Gate | `Open` |
 | `VAL-3` | Obtain formal Second-Line Risk & Independence sign-off on `C-WP2` (KV cache output-invariance attestation) and the Posture A vs. Posture B engagement-tier mapping. | Risk sign-off packet citing `[M]` `R1` + `C-WP1–C-WP4` | Second-Line Risk Reviewer | Pre-Cutover `C15` | `Open` |
-| `VAL-4` | Execute APIM `429 Retry-After` circuit-breaker failover drill at `240 RPM` confirming zero mid-stream SSE replay corruption, preserved `prompt_cache_key`, stripped `x-cost-center` header, and identical `2026-09-22` snapshot response headers across legs. | Layer 5 peak load test + APIM diagnostic trace inspection | Platform & APIM Lead | Week 3 `C13` Load Gate | `Open` |
+| `VAL-4` | Execute APIM `429 Retry-After` circuit-breaker failover drill at `240 RPM` confirming zero mid-stream SSE replay corruption, preserved `prompt_cache_key`, stripped `x-cost-center` header, and identical `2026-09-22` snapshot response headers across legs. | Layer 5 peak load test + APIM diagnostic trace inspection | Platform & APIM Lead | Phase 3 `C13` Load Gate | `Open` |
 
 ---
 
@@ -104,9 +104,9 @@ We will migrate `regulated-advisory-workbench` to **`gpt-6-sol` (`2026-09-22`) D
 
 Re-open or supersede `ADR-001` if any of the following events occur:
 
-1. **Model Wave / Upgrade to `gpt-6.1-sol`:** Upgrading from `gpt-6-sol` (`0.10x` cached read) to `gpt-6.1-sol` (`0.05x` cached read) reduces cached-read PTU consumption by `50%` on cached tokens and warrants PTU re-sizing (`C14`) plus new workpaper concordance validation (`C-WP3`).
-2. **Long-Context Tier Crossing (`>272K` input tokens):** If engagement bundles push input tokens past `272K`, GPT-6 normalized weights step up to `2.0x` input / `0.2x` cached read / `2.5x` write / `7.5x` output `[M]`, invalidating the `110 PTUs` baseline math.
-3. **Baseline Demand Shift:** If rolling 30-day off-peak P90 demand exceeds `75 RPM` (pushing `110 PTUs` above `~65–70%` queuing saturation) or filing-cliff spillover exceeds `25%` of annual total token spend, recalculate the baseline PTU reservation increment.
+1. **Model Wave / Upgrade to `gpt-6.1-sol` or `gpt-6.2-sol` (`2026-11-17`):** Upgrading from `gpt-6-sol` (`0.10x` cached read) to `gpt-6.1-sol` or `gpt-6.2-sol` (`0.05x` cached read) halves cached-read PTU consumption, requires Responses API for function tools (`[M]`), and warrants PTU re-sizing (`C14`) plus new workpaper concordance validation (`C-WP3`).
+2. **Long-Context Tier Crossing (`>272K` input tokens):** If engagement bundles push input tokens past `272K`, GPT-6 normalized weights step up to `2.0x` input / `0.2x` cached read / `2.5x` (`30m`) or `5.0x` (`12h`) write / `7.5x` output `[M]`, invalidating the `110 PTUs` baseline math.
+3. **Baseline Demand Shift:** If rolling 30-day off-peak P90 sustained demand exceeds `~42 RPM` (pushing `110 PTUs` above `~70%` sustained queuing saturation, vs. the `60 RPM` / `100%` baseline spillover ceiling) or filing-cliff spillover exceeds `25%` of annual total token spend, recalculate the baseline PTU reservation increment.
 4. **Snapshot Retirement or Regulatory Change:** Microsoft announces retirement of `gpt-6-sol` (`2026-09-22`), or a client MSA mandates single-tenant subscription isolation rather than Posture A `explicit` mode.
 
 ---
@@ -115,15 +115,15 @@ Re-open or supersede `ADR-001` if any of the following events occur:
 
 - **Microsoft Learn (`[M]`):**
   - R1 · Prompt caching in Azure OpenAI: <https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/prompt-caching>
-  - R2 · Azure OpenAI Service pricing: <https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/>
+  - R2 · Azure OpenAI Service pricing: <https://azure.microsoft.com/en-us/pricing/details/azure-openai/>
   - R3 · Determine PTU sizing for a workload: <https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/provisioned-throughput-sizing>
   - R4 · Foundry Models region & provisioned availability: <https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability?pivots=provisioned>
   - R5 · Azure OpenAI reasoning models: <https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning#preserve-reasoning-across-calls>
-  - R6 · Multi-backend Azure OpenAI gateway pattern: <https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/azure-openai-gateway-multi-backend>
-- **Azure AI Playbooks Hub:**
-  - Playbook 01 · Prompt Caching & PTU Readiness: `/playbooks/prompt-caching/start/01-executive-thesis`
+  - R6 · Multi-backend Azure OpenAI gateway pattern: <https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/generative-ai-gateway-multiple-models>
+- **Frontier LLM Inference Economics Reference:**
+  - Prompt Caching & PTU Readiness Playbook: `/playbooks/prompt-caching/start/01-executive-thesis`
   - Workload Profile · Regulated Multi-Engagement & Compliance Platforms: `/playbooks/prompt-caching/profiles/regulated-multi-engagement`
   - Copy-Ready Kits (`pcr_lint.py`, `ptu-cache-release-gate.kql`): `/papers/engineering-kits`
-- **Customer Repo Artifacts (Populate in Target Repo):**
-  - `docs/releases/c1-c15-readiness-record.md` *(target customer repo)*
-  - `infra/apim/foundry-spillover-policy.xml` *(target customer repo)*
+- **Target Repo Artifacts (Populate in Target Repo):**
+  - `docs/releases/c1-c15-readiness-record.md` *(target application repo)*
+  - `infra/apim/foundry-spillover-policy.xml` *(target application repo)*

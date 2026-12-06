@@ -33,6 +33,8 @@ description: Browser-native Microsoft Foundry PTU capacity, cache-shard, 30m/12h
 | **`gpt-6.2-sol` (`2026-11-17`)** | Normalized | **2,950** | `15 / 5` | `25 / 25` | `1.0 / 0.05 / 1.25 / 2.50 / 5.0` | `99% > 50 TPS` | Yes |
 | **`gpt-6.2-astra` (`2026-11-17`)** | Normalized | **750** | `15 / 5` | `25 / 25` | `1.0 / 0.05 / 1.25 / 2.50 / 5.0` | `99% > 40 TPS` | Yes |
 
+*Modeling note (`[Arch]`):* The interactive simulator evaluates short-context (`<=272K`) token weights and models seasonal APIM PAYG spillover with a conservative `0.55` sustained burst duty-cycle factor across peak surge months (yielding `~68%` annual TCO savings on the `4×` 2-month filing-cliff preset, vs. `~71%` under the `10 hr/day` business-day schedule in the [Regulated Profile](/playbooks/prompt-caching/profiles/regulated-multi-engagement#3-seasonal-filing-cliff-deal-sprint-ptu-economics)).
+
 ## Deep-Dive Chapters & Companion Kits
 
 - [04 · Deployment SKU Boundary & Two-Regime PTU Math](/playbooks/prompt-caching/qualify/04-ptu-sizing-math)

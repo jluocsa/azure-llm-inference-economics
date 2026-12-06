@@ -52,7 +52,7 @@ Multi-node enterprise AI platforms (such as rubric-scoring evaluators, complianc
 | **5. Tool-Calling Orchestrator** | `2,000–5,500` tok (`tools[]` + skills) | Per-turn tool filtering or unsorted MCP `tools[]` array invalidating Pos 2. | **65%–80%** | Pin stable toolset per skill family; sort `tools[]` by function name. |
 | **6. Groundedness & Citation Verifier** | `1,500–3,200` tok (verification rubric) | Sharing the same `prompt_cache_key` as the generator node, thrashing cache slots. | **70%–85%** | Dedicated verifier `prompt_cache_key`; pin `reasoning.context: "current_turn"`. |
 | **7. Multi-Turn Follow-Up Rewriter** | `1,200–4,000` tok (sys + history) | Sliding-window front truncation or GPT-5.6/6 default `all_turns` reasoning bloat. | **65%–80%** | Append-only session turns in Pos 5; pin `reasoning.context: "current_turn"`. |
-| **8. One-Shot Short-Prefix Extractor** | `<1,024` tok (below min threshold) | Paying `1.25x` cache-write weight on one-shot calls with zero subsequent reads. | **N/A (`<1,024t`)** | Set `prompt_cache_options: {"mode":"explicit"}` with zero breakpoints on Standard / 6+. |
+| **8. Short or One-Shot Extractor** | `<1,024` tok or unique `>=1,024` tok one-shot | `<1,024t` prompts cannot hit cache `[M]`; unique `>=1,024t` one-shot calls risk paying `1.25x` (`30m`) / `2.50x` (`12h`) cache-write weight with zero subsequent reads. | **N/A (0% reuse)** | Set `prompt_cache_options: {"mode":"explicit"}` with zero breakpoints on Standard `5.6+` / PTU-M `6+`. |
 
 ::: tip Portfolio Prioritization Rule
 During baseline sizing (see the [Economics Simulator](/calculator/)), rank all LLM nodes by **`Peak RPM × Prompt Tokens`** and refactor the top 3 archetypes first—they typically account for **75%–85% of total PTU and token spend**.

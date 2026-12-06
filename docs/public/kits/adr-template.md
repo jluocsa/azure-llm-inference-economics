@@ -1,8 +1,8 @@
 <!--
 REPOSITORY HYGIENE & OWNERSHIP NOTICE (DO NOT REMOVE BEFORE FILING):
-- Store live engagement ADRs ONLY in the customer's own repository (for example: docs/decisions/ADR-NNN-<slug>.md).
-- NEVER commit customer-specific ADRs, tenant/subscription GUIDs, internal emails, custom pricing quotes, or stakeholder names to the public Azure AI Playbooks Hub.
-- Keep scope high-signal: write 3-5 ADRs per 3-week engagement for hard-to-reverse, high-cost, or cross-workstream decisions (~1-2 pages each).
+- Store live engagement ADRs ONLY in the target application repository (for example: docs/decisions/ADR-NNN-<slug>.md).
+- NEVER commit organization-specific ADRs, tenant/subscription GUIDs, internal emails, custom pricing quotes, or stakeholder names to the public Frontier LLM Inference Economics repository.
+- Keep scope high-signal: write 3-5 ADRs per rollout for hard-to-reverse, high-cost, or cross-workstream decisions (~1-2 pages each).
 - Track only decision-blocking assumptions, [Validate] probes, and sign-offs under "What Is Still Open" — track day-to-day sprint work in GitHub Issues / Azure Boards.
 -->
 
@@ -14,9 +14,9 @@ REPOSITORY HYGIENE & OWNERSHIP NOTICE (DO NOT REMOVE BEFORE FILING):
 | **Status** | `Proposed` \| `Accepted (Provisional — Open [Validate])` \| `Accepted` \| `Superseded by ADR-MMM` |
 | **Date** | `<YYYY-MM-DD>` (Last updated: `<YYYY-MM-DD>`) |
 | **Workload / Service** | `<agent-or-platform-service-name>` |
-| **Target Model, SKU & Region** | `<e.g., gpt-6-sol (2026-09-22), Data Zone PTU-M + Standard PAYG spillover, East US 2>` |
+| **Target Model, SKU & Region** | `<e.g., gpt-6.2-sol (2026-11-17), Data Zone PTU-M + Standard PAYG spillover, East US 2>` |
 | **Decision Owners (Roles)** | `<Solution Architect Lead, Platform/APIM Lead, Risk/Security Reviewer, FinOps Owner>` |
-| **Hub Playbook & Controls** | `<e.g., Playbook 01 · C1–C15, Regulated Profile · C-WP1–C-WP4>` |
+| **Playbook & Controls** | `<e.g., Prompt Caching Playbook · C1–C15, Regulated Profile · C-WP1–C-WP4>` |
 | **Learn Constraints Verified** | `<YYYY-MM-DD>` (`[M]` links verified against Microsoft Learn) |
 
 ---
@@ -91,8 +91,8 @@ STRICT SCOPE RULE:
 
 | ID | Open Item / Unverified Assumption (`[Validate]`) | Verification Probe / Kit | Owner Role | Blocking Gate | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `VAL-1` | `<e.g., Target region Data Zone PTU-M & Standard spillover burst quota availability>` | Foundry Quota Calculator + regional deployment test | Platform Lead | Pre-Week 2 Provisioning | `Open` |
-| `VAL-2` | `<e.g., Empirical 2-pass cache hit rate & zero Pos 4–6 writes under chosen mode>` | 2-pass cache probe + `ptu-cache-release-gate.kql` | App Engineering Lead | Week 3 `C12` Gate | `Open` |
+| `VAL-1` | `<e.g., Target region Data Zone PTU-M & Standard spillover burst quota availability>` | Foundry Quota Calculator + regional deployment test | Platform Lead | Pre-Phase 2 Provisioning | `Open` |
+| `VAL-2` | `<e.g., Empirical 2-pass cache hit rate & zero Pos 4–6 writes under chosen mode>` | 2-pass cache probe + `ptu-cache-release-gate.kql` | App Engineering Lead | Phase 3 `C12` Gate | `Open` |
 | `VAL-3` | `<e.g., Formal Risk/Compliance sign-off on isolation posture & output invariance>` | Risk review packet + `C-WP2` attestation | Second-Line Risk | Pre-Cutover `C15` | `Open` |
 
 ---
@@ -110,5 +110,5 @@ Re-open or supersede this ADR immediately if any of the following occur:
 ## 8. References & Evidence Links
 
 - **Microsoft Learn (`[M]`):** `<Authoritative Learn URLs cited in Section 2>`
-- **Azure AI Playbooks Reference:** `<Playbook chapter / profile / kit URL used>`
-- **Customer Repo Artifacts:** `<Relative links to PRs, IaC templates, APIM policy XML, KQL outputs, and C15 Readiness Record>`
+- **Inference Economics Reference:** `<Playbook chapter / profile / kit URL used>`
+- **Target Repo Artifacts:** `<Relative links to PRs, IaC templates, APIM policy XML, KQL outputs, and C15 Readiness Record>`

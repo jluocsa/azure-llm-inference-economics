@@ -34,7 +34,7 @@ Every platform claim is separated into four explicit evidence tiers (`[M]` Micro
 
 | Artifact | What It Solves | Direct Link |
 | :--- | :--- | :--- |
-| **Interactive PTU & Economics Simulator** | Browser-only simulator (zero telemetry) covering **9 Foundry models** (`gpt-5.6-*`, `gpt-6-*`, `gpt-6.1-sol`, **`gpt-6.2-sol`**, **`gpt-6.2-astra`**), Global/DZ vs. Regional steps, `30m`/`12h` TTL `C(k)` break-even, `>15 RPM` shards, and seasonal spillover. | [Open Simulator](https://jluocsa.github.io/azure-llm-inference-economics/calculator/) |
+| **Interactive PTU & Economics Simulator** | 100% client-side browser simulator (zero telemetry, zero backend; no workload inputs leave your device) covering **9 Foundry models** (`gpt-5.6-*`, `gpt-6-*`, `gpt-6.1-sol`, **`gpt-6.2-sol`**, **`gpt-6.2-astra`**), Global/DZ vs. Regional steps, `30m`/`12h` TTL `C(k)` break-even, defensive `>15 RPM` shards, and seasonal spillover. | [Open Simulator](https://jluocsa.github.io/azure-llm-inference-economics/calculator/) |
 | **15-Chapter Inference Economics Playbook** | Complete cutover guide: stateless hydration, `Pos 1–6` prefix taxonomy, 6 cache-breaking anti-patterns, `>15 RPM` sharding, APIM spillover, and 7-layer release gates. | [Start Chapter 01](https://jluocsa.github.io/azure-llm-inference-economics/playbooks/prompt-caching/start/01-executive-thesis) |
 | **Regulated Multi-Engagement FinOps Profile** | Ethical-wall isolation (`Posture A` zero-client KV vs. `Posture B`), out-of-band `x-cost-center` chargeback KQL, `71%` seasonal filing-cliff math, and `C-WP1–C-WP4` workpaper controls. | [Read Regulated Profile](https://jluocsa.github.io/azure-llm-inference-economics/playbooks/prompt-caching/profiles/regulated-multi-engagement) |
 | **`pcr_lint.py` Static CI Gate + GitHub Action** | Zero-dependency Python 3 AST/regex linter (`PCR001–PCR006`) blocking Pos-1 timestamps, unsorted `tools[]`, high-cardinality cache keys, and invalid `5.6` PTU-M breakpoints. | [`docs/public/kits/pcr_lint.py`](docs/public/kits/pcr_lint.py) · [`action.yml`](action.yml) |
@@ -55,7 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: jluocsa/azure-llm-inference-economics@main
+      - uses: jluocsa/azure-llm-inference-economics@v1 # or pin @v1.0.0 for immutable releases
         with:
           paths: './src'
 ```

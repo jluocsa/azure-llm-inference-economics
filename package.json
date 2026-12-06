@@ -11,7 +11,7 @@
     "cards:build": "node scripts/build-marketing-cards.mjs",
     "video:linkedin": "node scripts/build-linkedin-video.mjs",
     "check:sanitized": "node scripts/check-sanitized.mjs",
-    "check:kits": "node scripts/run-python.mjs docs/public/kits/pcr_lint.py --self-test && node scripts/run-python.mjs docs/public/kits/pcr_lint.py scripts",
+    "check:kits": "node scripts/run-python.mjs docs/public/kits/pcr_lint.py --self-test && node scripts/run-python.mjs docs/public/kits/pcr_lint.py scripts && node --test scripts/check-kits-and-action.test.mjs",
     "check:calc": "node --test scripts/check-ptu-calculator.test.mjs",
     "check:links": "node scripts/run-python.mjs scripts/check-links.py --self-test && node scripts/run-python.mjs scripts/check-links.py",
     "deploy:pages": "node scripts/deploy-gh-pages.mjs",

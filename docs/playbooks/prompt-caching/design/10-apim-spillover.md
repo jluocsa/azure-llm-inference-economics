@@ -40,7 +40,7 @@ Rolling 30-day PTU right-sizing works best when base **Global / Data Zone PTU-M*
     <rect x="434" y="8" width="260" height="44" rx="5" fill="#eaf7f5" stroke="#16858a"/>
     <text x="442" y="24" font-size="9.2" font-weight="700" fill="#0e7279">Primary: Provisioned (PTU-M) Deployment</text>
     <text x="442" y="37" font-size="8.1" fill="#355d65">Sized with burst headroom; 0% cached draw on</text>
-    <text x="442" y="47" font-size="8.1" fill="#355d65">5.6 PTU-M; 0.1x / 0.05x read weight on GPT-6 / 6.1</text>
+    <text x="442" y="47" font-size="8.1" fill="#355d65">5.6 PTU-M; 0.1x / 0.05x read weight on GPT-6 / 6.1 / 6.2</text>
     <rect x="434" y="58" width="260" height="44" rx="5" fill="#fff7eb" stroke="#be7730"/>
     <text x="442" y="74" font-size="9.2" font-weight="700" fill="#8a4b0f">Spillover: Standard (PAYG) Deployment</text>
     <text x="442" y="87" font-size="8.1" fill="#8a4b0f">Absorbs burst traffic above PTU ceiling; honors explicit</text>

@@ -74,7 +74,8 @@ def build_messages_broken(req_ctx: dict, static_policy: str, domain_methodology:
     return [{"role": "system", "content": sys_text}, {"role": "user", "content": f"{rag_chunks}\n{query}"}]
 
 
-# ✅ CACHE-READY PATTERN: Keep system + tools[] 100% Global T0 (Pos 1-3); place L2/L1 after tools[] (Pos 4-5)
+# ✅ CACHE-READY PATTERN: Single "developer" role (never mix "system" + "developer" in the same request [M])
+# Places Global T0 first (BP#1), then scoped L2 (BP#2) & L1, ahead of append-only history & Pos 6 tail
 def build_messages_cache_ready(
     static_policy: str,
     domain_methodology: str,
@@ -90,13 +91,13 @@ def build_messages_cache_ready(
     l1_block = {"type": "text", "text": json.dumps(l1_persona_card, sort_keys=True)}     # Pos 5a (shared per user_id)
 
     if supports_explicit_breakpoints:
-        t0_block["prompt_cache_breakpoint"] = {"mode": "explicit"}  # Breakpoint #1: global T0 + tools[] reuse
+        t0_block["prompt_cache_breakpoint"] = {"mode": "explicit"}  # Breakpoint #1: global T0 + sorted tools[] reuse
         l2_block["prompt_cache_breakpoint"] = {"mode": "explicit"}  # Breakpoint #2: workspace-wide L2 reuse
 
+    # Note: For Responses API (/openai/v1/responses), use block type "input_text" instead of "text".
     return [
-        {"role": "system", "content": [t0_block]},       # Rendered with sorted tools[] ahead of conversation messages
-        {"role": "developer", "content": [l2_block, l1_block]},  # Pos 4-5a: scoped context after Global T0 + tools[]
-        *history,                                        # Pos 5b: append-only checkpointed turns
+        {"role": "developer", "content": [t0_block, l2_block, l1_block]},  # Pos 1-5a (single role; never mix system+developer)
+        *history,                                                           # Pos 5b: append-only checkpointed turns
         {"role": "user", "content": f"<retrieved_grounding>\n{rag_chunks}\n</retrieved_grounding>\n\n{query}"},  # Pos 6
     ]
 ```

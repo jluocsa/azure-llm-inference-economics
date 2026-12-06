@@ -396,9 +396,14 @@ const calc = computed(() => {
   const rawUncached = normUncached / m.inputTpmPerPtu
   const depCached = roundToDeployable(rawCached, minPtu, incPtu)
   const depUncached = roundToDeployable(rawUncached, minPtu, incPtu)
+  const isNetWritePenalty = depCached > depUncached
   const spike = depCached > 0 ? depUncached / depCached : 1
+  const penaltyRatio = depUncached > 0 ? depCached / depUncached : 1
   const savedPtu = Math.max(0, depUncached - depCached)
-  const cachedBarPct = depUncached > 0 ? Math.max(8, Math.round((depCached / depUncached) * 100)) : 100
+  const addedPtu = Math.max(0, depCached - depUncached)
+  const maxBarPtu = Math.max(depCached, depUncached, 1)
+  const cachedBarPct = Math.min(100, Math.max(8, Math.round((depCached / maxBarPtu) * 100)))
+  const uncachedBarPct = Math.min(100, Math.max(8, Math.round((depUncached / maxBarPtu) * 100)))
   const shards = Math.max(1, Math.ceil(values.rpm / 12))
 
   // Write/Read Break-Even C(k) = (w_write + k * w_read) / (k + 1) for GPT-6+
@@ -407,7 +412,7 @@ const calc = computed(() => {
   const minBreakEvenReads = m.regime === 'gpt6' ? Math.ceil((writeWeight - 1) / (1 - m.readWeight)) : 1
   const isBreakEvenPositive = m.regime === 'pre6' || effectivePrefixWeight <= 1.0
 
-  // Seasonal surge / filing-cliff hybrid PTU-Months comparison
+  // Seasonal surge / filing-cliff hybrid PTU-Months comparison (55% conservative sustained burst duty cycle)
   const mult = values.mult
   const mo = values.months
   const peakAllYearPtu = roundToDeployable(rawCached * mult, minPtu, incPtu)
@@ -430,9 +435,13 @@ const calc = computed(() => {
     rawUncached: rawUncached.toFixed(1),
     depCached,
     depUncached,
+    isNetWritePenalty,
     savedPtu,
+    addedPtu,
     cachedBarPct,
+    uncachedBarPct,
     spike: spike.toFixed(2),
+    penaltyRatio: penaltyRatio.toFixed(2),
     shards,
     effectivePrefixWeight: effectivePrefixWeight.toFixed(3),
     prefixNetDeltaPct,
@@ -456,8 +465,10 @@ async function copyEstimate() {
     `- **Deployment Scope:** ${scopeLabel} (min ${estimate.minPtu} PTUs, ${estimate.incPtu}-PTU increment · ${m.latencyTarget})`,
     `- **Traffic Profile:** ${values.rpm} Peak RPM · ${values.input.toLocaleString()} Input Tok · ${values.output.toLocaleString()} Output Tok`,
     `- **Tuned PTU Allocation (${estimate.effectiveHitPct}% Cache Hit):** **${estimate.depCached} PTUs** (${estimate.normCached.toLocaleString()} Norm TPM)`,
-    `- **Un-Tuned 0%-Hit Exposure:** ${estimate.depUncached} PTUs (${estimate.spike}× spike · saves ${estimate.savedPtu} PTUs)`,
-    `- **Recommended Key Shards (>15 RPM Rule):** \`${estimate.shards}\` shard(s) (\`shard-0..${estimate.shards - 1}\`)`,
+    estimate.isNetWritePenalty
+      ? `- **Un-Tuned 0%-Hit Baseline:** ${estimate.depUncached} PTUs (caching adds +${estimate.addedPtu} PTUs / ${estimate.penaltyRatio}× write penalty — increase reuse or use 30m TTL)`
+      : `- **Un-Tuned 0%-Hit Exposure:** ${estimate.depUncached} PTUs (${estimate.spike}× spike · saves ${estimate.savedPtu} PTUs)`,
+    `- **Defensive Key Shards (>15 RPM Guideline):** \`${estimate.shards}\` shard(s) (\`shard-0..${estimate.shards - 1}\`)`,
   ]
   if (m.regime === 'gpt6') {
     lines.push(
@@ -465,7 +476,7 @@ async function copyEstimate() {
     )
   }
   lines.push(
-    `- **Seasonal Spillover Model (${values.mult}× surge for ${values.months} mo/yr):** Base ${estimate.depCached} PTUs + APIM PAYG overflow vs. ${estimate.peakAllYearPtu} PTUs year-round (~${estimate.seasonalSavingsPct}% modeled annual capacity TCO saved)`,
+    `- **Seasonal Spillover Model (${values.mult}× surge for ${values.months} mo/yr, 55% burst duty-cycle factor):** Base ${estimate.depCached} PTUs + APIM PAYG overflow vs. ${estimate.peakAllYearPtu} PTUs year-round (~${estimate.seasonalSavingsPct}% modeled annual capacity TCO saved)`,
   )
   try {
     await navigator.clipboard.writeText(lines.join('\n'))
@@ -649,25 +660,27 @@ onMounted(() => {
     </div>
 
     <div v-if="calc && spec" class="ptu-results">
-      <div class="ptu-card highlight">
+      <div class="ptu-card" :class="calc.isNetWritePenalty ? 'warn' : 'highlight'">
         <span class="k">Tuned Baseline ({{ calc.effectiveHitPct }}% Hit<template v-if="calc.isCapped"> · R/W Capped</template>)</span>
         <div class="v">{{ calc.depCached }} PTUs</div>
         <span class="sub">{{ calc.rawCached }} raw &rarr; min {{ calc.minPtu }} / {{ calc.incPtu }}-PTU step ({{ calc.normCached.toLocaleString() }} Norm TPM)</span>
       </div>
-      <div class="ptu-card warn">
-        <span class="k">Un-Tuned 0%-Hit Exposure</span>
-        <div class="v">{{ calc.depUncached }} PTUs ({{ calc.spike }}&times;)</div>
-        <span class="sub">Saves {{ calc.savedPtu }} PTUs ({{ calc.normUncached.toLocaleString() }} Norm TPM)</span>
+      <div class="ptu-card" :class="calc.isNetWritePenalty ? 'highlight' : 'warn'">
+        <span class="k">{{ calc.isNetWritePenalty ? 'Un-Tuned 0%-Hit Baseline' : 'Un-Tuned 0%-Hit Exposure' }}</span>
+        <div class="v" v-if="calc.isNetWritePenalty">{{ calc.depUncached }} PTUs (lower)</div>
+        <div class="v" v-else>{{ calc.depUncached }} PTUs ({{ calc.spike }}&times;)</div>
+        <span class="sub" v-if="calc.isNetWritePenalty">Caching adds +{{ calc.addedPtu }} PTUs ({{ calc.penaltyRatio }}&times; write penalty · {{ calc.normUncached.toLocaleString() }} uncached Norm TPM)</span>
+        <span class="sub" v-else>Saves {{ calc.savedPtu }} PTUs ({{ calc.normUncached.toLocaleString() }} Norm TPM)</span>
       </div>
       <div class="ptu-card">
-        <span class="k">Key Shards (&gt;15 RPM Rule)</span>
+        <span class="k">Defensive Key Shards (&gt;15 RPM)</span>
         <div class="v">{{ calc.shards }} shard(s)</div>
         <span class="sub"><code>shard-0..{{ calc.shards - 1 }}</code> (&lceil;RPM &divide; 12&rceil;)</span>
       </div>
       <div v-if="showSeasonal" class="ptu-card teal">
         <span class="k">Hybrid PTU + APIM Spillover (Modeled)</span>
         <div class="v">~{{ calc.seasonalSavingsPct }}% TCO</div>
-        <span class="sub">{{ calc.depCached }} base PTUs + PAYG burst vs. {{ calc.peakAllYearPtu }} PTUs all year</span>
+        <span class="sub">{{ calc.depCached }} base PTUs + PAYG burst (55% duty cycle) vs. {{ calc.peakAllYearPtu }} PTUs all year</span>
       </div>
     </div>
 
@@ -689,26 +702,27 @@ onMounted(() => {
     <div v-if="calc" class="ptu-bars">
       <div class="ptu-bar-row">
         <div class="ptu-bar-meta">
-          <span><strong>Tuned Prefix Architecture</strong> ({{ calc.effectiveHitPct }}% cached share)</span>
-          <strong class="ptu-bar-ok">{{ calc.depCached }} PTUs</strong>
+          <span><strong>Tuned Prefix Architecture</strong> ({{ calc.effectiveHitPct }}% cached share<template v-if="calc.isNetWritePenalty"> — +{{ calc.addedPtu }} PTU write penalty</template>)</span>
+          <strong :class="calc.isNetWritePenalty ? 'ptu-bar-warn' : 'ptu-bar-ok'">{{ calc.depCached }} PTUs</strong>
         </div>
         <div class="ptu-bar-track">
-          <div class="ptu-bar-fill fill-ok" :style="{ width: `${calc.cachedBarPct}%` }"></div>
+          <div class="ptu-bar-fill" :class="calc.isNetWritePenalty ? 'fill-warn' : 'fill-ok'" :style="{ width: `${calc.cachedBarPct}%` }"></div>
         </div>
       </div>
       <div class="ptu-bar-row">
         <div class="ptu-bar-meta">
-          <span><strong>Un-Tuned Migration</strong> (0% cache hits — {{ calc.spike }}&times; capacity spike)</span>
-          <strong class="ptu-bar-warn">{{ calc.depUncached }} PTUs</strong>
+          <span v-if="calc.isNetWritePenalty"><strong>Un-Tuned Baseline</strong> (0% cache hits — cheaper until read/write reaches k &ge; {{ calc.minBreakEvenReads }})</span>
+          <span v-else><strong>Un-Tuned Migration</strong> (0% cache hits — {{ calc.spike }}&times; capacity spike)</span>
+          <strong :class="calc.isNetWritePenalty ? 'ptu-bar-ok' : 'ptu-bar-warn'">{{ calc.depUncached }} PTUs</strong>
         </div>
         <div class="ptu-bar-track">
-          <div class="ptu-bar-fill fill-warn" style="width: 100%"></div>
+          <div class="ptu-bar-fill" :class="calc.isNetWritePenalty ? 'fill-ok' : 'fill-warn'" :style="{ width: `${calc.uncachedBarPct}%` }"></div>
         </div>
       </div>
     </div>
 
     <p v-if="spec" class="ptu-note">
-      <strong>SKU Breakpoint &amp; Latency Profile ({{ spec.latencyTarget }}):</strong>
+      <strong>SKU Breakpoint, Sharding &amp; Latency Profile ({{ spec.latencyTarget }}):</strong>
       <span v-if="spec.ptuBreakpoints">
         <code>{{ spec.id }}</code> supports <strong>explicit breakpoints on PTU-M</strong> ({{ spec.inputTpmPerPtu.toLocaleString() }} Norm TPM/PTU);
         cached reads weigh <code>{{ spec.readWeight }}x</code> and writes <code>{{ cacheTtl === '12h' ? spec.writeWeight12h : spec.writeWeight30m }}x</code> ({{ cacheTtl }} TTL).
@@ -716,10 +730,11 @@ onMounted(() => {
       <span v-else>
         <code>{{ spec.id }}</code> on <strong>PTU-M does NOT support explicit breakpoints</strong> (strip <code>prompt_cache_breakpoint</code> in APIM on the PTU leg; preserve Pos 1–6 ordering + sharded <code>prompt_cache_key</code>). Cached tokens deduct <strong>100%</strong> from PTU draw ({{ spec.inputTpmPerPtu.toLocaleString() }} Input TPM/PTU).
       </span>
+      Seasonal spillover uses a conservative <code>0.55</code> burst duty-cycle factor across peak surge months (compare with the 10 hr/day business-day filing-cliff model in the Regulated Profile at ~71% savings).
     </p>
 
     <div class="ptu-star-bar no-print">
-      <span>Runs 100% locally in your browser with zero telemetry. Found this sizing model useful?</span>
+      <span>Runs 100% client-side in your browser — zero telemetry, no workload inputs or prompts leave your device. Found this sizing model useful?</span>
       <a
         class="ptu-star-link"
         href="https://github.com/jluocsa/azure-llm-inference-economics"

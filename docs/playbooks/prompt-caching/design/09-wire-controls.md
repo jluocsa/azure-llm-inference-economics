@@ -1,6 +1,6 @@
 ---
 title: 09 · Explicit Cache Keys, >15 RPM Sharding & TTL
-description: Wire-level configuration for Responses API and Chat Completions API on GPT-5.6, GPT-6, and GPT-6.1.
+description: Wire-level configuration for Responses API, Chat Completions API, and Decisions API on GPT-5.6, GPT-6, GPT-6.1, and GPT-6.2.
 ---
 
 # 09 · Wire-Level Cache Configuration
@@ -8,12 +8,20 @@ description: Wire-level configuration for Responses API and Chat Completions API
 <PageBrief
   stage="design"
   readTime="4 min read"
-  problem="High-traffic prompts (>15 RPM) overflow a single cache bucket, while putting user_id or cost_center in prompt_cache_key destroys reuse."
-  takeaway="Use {app}:{node}:{ver}:shard-{0..N-1} where N = ceil(Peak_RPM / 12), route by hash(thread_id) % N, and copy the exact JSON payloads below."
-  csaUse="Apply the JSON payload templates and sharding formula below directly in Responses API and Chat Completions client wrappers."
+  problem="High-traffic prompts (>15 RPM) risk partition overflow, while putting user_id or cost_center in prompt_cache_key destroys reuse—and GPT-6.1/6.2 function tools fail on Chat Completions."
+  takeaway="Use {app}:{node}:{ver}:shard-{0..N-1} where N = ceil(Peak_RPM / 12), route by hash(thread_id) % N, use Responses API for function tools on GPT-6.1/6.2, and copy the exact JSON payloads below."
+  csaUse="Apply the JSON payload templates, API-routing rules, and sharding formula below directly in Responses API and Chat Completions client wrappers."
 />
 
-Enterprise agent workloads on Azure OpenAI in Microsoft Foundry call both the **Responses API (`/openai/v1/responses`)** and the **Chat Completions API (`/openai/v1/chat/completions`)**. Both APIs support `prompt_cache_key`, `prompt_cache_options`, and `prompt_cache_breakpoint` on GPT-5.6+ <span class="ev-badge ev-m">[M]</span> (note: to combine function tools with active reasoning on `gpt-5.6`, use `/openai/v1/responses` <span class="ev-badge ev-m">[M]</span>).
+Enterprise agent workloads on Azure OpenAI in Microsoft Foundry call the **Responses API (`/openai/v1/responses`)**, **Chat Completions API (`/openai/v1/chat/completions`)**, and **Decisions API**. All three support `prompt_cache_options` and `prompt_cache_breakpoint` on GPT-5.6+ <span class="ev-badge ev-m">[M]</span>.
+
+::: warning Function Tools &amp; Reasoning API Boundary (`[M]` Microsoft Learn)
+Per [Microsoft Learn Reasoning Models (R5)](/playbooks/prompt-caching/sources):
+- **`gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.2-astra`, and `gpt-6.2-sol`** support function tools **only on the Responses API (`/openai/v1/responses`)** — Chat Completions requests containing `tools` fail and reject `reasoning_effort="none"`.
+- **`gpt-6-sol`, `gpt-6-luna`, and `gpt-6.1-terra`** allow function tools on Chat Completions only with `reasoning_effort="none"` (disabling reasoning); use Responses API for reasoning + tools.
+- **`gpt-5.6-sol`, `gpt-5.6-terra`, and `gpt-5.6-luna`** allow function tools on Chat Completions only when `reasoning_effort` is omitted or `"none"`; use Responses API for explicit reasoning effort + tools.
+- **Role hygiene:** Never send both a `system` message and a `developer` message in the same API request <span class="ev-badge ev-m">[M]</span>.
+:::
 
 <div class="arch-diagram">
   <svg viewBox="0 0 760 144" role="img" aria-labelledby="shd-title shd-desc" font-family="Segoe UI, Inter, -apple-system, sans-serif">
@@ -44,9 +52,9 @@ Enterprise agent workloads on Azure OpenAI in Microsoft Foundry call both the **
   </svg>
 </div>
 
-## 1. `prompt_cache_key` Taxonomy & `>15 RPM` Sharding `[M]`
+## 1. `prompt_cache_key` Taxonomy & Defensive `>15 RPM` Sharding `[M]` + `[Arch]`
 
-Azure OpenAI routes requests sharing a `prompt_cache_key` to the same cache partition. Per Microsoft Learn, if traffic for one prefix + key combination exceeds **~15 requests per minute (RPM)**, overflow requests can miss the cache <span class="ev-badge ev-m">[M]</span>.
+Microsoft Learn documents that on **models before GPT-5.6**, `prompt_cache_key` routes related requests to the same cache partition and exceeding **~15 requests per minute (RPM)** for one prefix + key combination can cause overflow misses <span class="ev-badge ev-m">[M]</span>. Learn's own GPT-5.6+ JSON examples continue to include `prompt_cache_key`; preserving deterministic sharding on GPT-5.6+ is our defensive high-RPM baseline <span class="ev-badge ev-arch">[Arch]</span> <span class="ev-badge ev-val">[Validate]</span>.
 
 Use a deterministic four-part key format <span class="ev-badge ev-arch">[Arch]</span>:
 
@@ -64,7 +72,7 @@ Use a deterministic four-part key format <span class="ev-badge ev-arch">[Arch]</
   - In `implicit` mode (default), the automatic breakpoint on the latest message consumes `1` write slot, leaving up to **3 explicit breakpoints**.
   - In `explicit` mode, up to **4 explicit breakpoints** can be written (and if zero breakpoints are present, caching and cache-write charges are completely disabled).
 - **Read budget:** Azure OpenAI evaluates up to the latest **50 breakpoints** in the conversation; breakpoints from earlier turns are read-only.
-- **Minimum TTL (`prompt_cache_options.ttl`):** `"30m"` (default on both APIs) or `"12h"` (supported on Responses API; `12h` cache-write billing applies from **November 1, 2026**). Legacy `prompt_cache_retention` is deprecated on GPT-5.6+.
+- **Minimum TTL (`prompt_cache_options.ttl`):** `"30m"` (default on Responses, Chat Completions, and Decisions API) or `"12h"` (supported on **Responses API and Decisions API**; `12h` cache-write billing applies from **November 1, 2026**). Legacy `prompt_cache_retention` is deprecated on GPT-5.6+.
 
 ## 3. Production Wire Payloads `[M]`
 
