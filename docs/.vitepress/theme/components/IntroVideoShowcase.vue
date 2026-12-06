@@ -47,9 +47,6 @@ function startPlayback(el: HTMLVideoElement) {
   mutedFallback.value = false
   hasStarted.value = true
   ensureAudible(el)
-  if (el.networkState === 0 || el.error) {
-    el.load()
-  }
   const p = el.play()
   if (p && typeof p.catch === 'function') {
     p.catch(() => {
@@ -139,7 +136,7 @@ defineExpose({ playFromStart })
           <div class="ivs-actions">
             <a
               class="ms-btn ms-btn-primary ivs-dl-btn"
-              :href="withBase('/video/azure-llm-inference-economics-linkedin.mp4')"
+              :href="withBase('/video/azure-llm-inference-economics-linkedin.mp4?v=2')"
               download="azure-llm-inference-economics-linkedin.mp4"
               @click="onDownloadClick"
             >
@@ -163,8 +160,7 @@ defineExpose({ playFromStart })
             webkit-playsinline="true"
             x5-playsinline="true"
             preload="metadata"
-            :src="withBase('/video/azure-llm-inference-economics-linkedin.mp4')"
-            :poster="withBase('/video/azure-llm-inference-economics-linkedin-poster.png')"
+            :poster="withBase('/video/azure-llm-inference-economics-linkedin-poster.png?v=2')"
             @timeupdate="onTimeUpdate"
             @volumechange="onVolumeChange"
             @play="isPlaying = true; hasStarted = true; loadError = false"
@@ -172,11 +168,15 @@ defineExpose({ playFromStart })
             @ended="onVideoEnded"
             @error="loadError = true; isPlaying = false"
           >
+            <source
+              :src="withBase('/video/azure-llm-inference-economics-linkedin.mp4?v=2')"
+              type="video/mp4"
+            />
             <track
               kind="subtitles"
               label="English (Synchronized Captions)"
               srclang="en"
-              :src="withBase('/video/azure-llm-inference-economics-linkedin.vtt')"
+              :src="withBase('/video/azure-llm-inference-economics-linkedin.vtt?v=2')"
             />
             Your browser does not support HTML5 video.
           </video>
