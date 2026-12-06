@@ -8,6 +8,32 @@ const isPlaying = ref(false)
 const hasStarted = ref(false)
 const mutedFallback = ref(false)
 const loadError = ref(false)
+const trackedEvents = new Set<string>()
+
+type GoatCounterWindow = Window & {
+  goatcounter?: {
+    count?: (vars?: { path?: string; title?: string; event?: boolean }) => void
+  }
+}
+
+function trackVideoEvent(eventPath: string, title: string) {
+  if (typeof window === 'undefined') return
+  const storageKey = `econ_gc_${eventPath}`
+  if (trackedEvents.has(storageKey)) return
+  try {
+    if (window.sessionStorage.getItem(storageKey)) {
+      trackedEvents.add(storageKey)
+      return
+    }
+  } catch {}
+  const gc = (window as GoatCounterWindow).goatcounter
+  if (typeof gc?.count !== 'function') return
+  gc.count({ path: eventPath, title, event: true })
+  trackedEvents.add(storageKey)
+  try {
+    window.sessionStorage.setItem(storageKey, '1')
+  } catch {}
+}
 
 function ensureAudible(el: HTMLVideoElement) {
   el.muted = false
@@ -36,10 +62,21 @@ function onTimeUpdate() {
   if (el.currentTime > 0.05) {
     hasStarted.value = true
   }
+  if (el.currentTime >= 3) {
+    trackVideoEvent('econ-video-play-trailer', 'Inference Economics 1:28 Trailer Played (>=3s)')
+  }
+  if (el.duration > 0 && el.currentTime / el.duration >= 0.8) {
+    trackVideoEvent('econ-video-complete-trailer', 'Inference Economics 1:28 Trailer Completed (>=80%)')
+  }
 }
 
 function onVideoEnded() {
   isPlaying.value = false
+  trackVideoEvent('econ-video-complete-trailer', 'Inference Economics 1:28 Trailer Completed (>=80%)')
+}
+
+function onDownloadClick() {
+  trackVideoEvent('econ-video-download-trailer-mp4', 'Inference Economics 1:28 Trailer MP4 Downloaded')
 }
 
 function onVolumeChange() {
@@ -97,6 +134,7 @@ defineExpose({ playFromStart })
               class="ms-btn ms-btn-primary ivs-dl-btn"
               :href="withBase('/video/azure-llm-inference-economics-linkedin.mp4?v=3')"
               download="azure-llm-inference-economics-linkedin.mp4"
+              @click="onDownloadClick"
             >
               <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
                 <path
