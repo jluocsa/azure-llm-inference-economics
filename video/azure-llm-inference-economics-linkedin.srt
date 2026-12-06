@@ -1,0 +1,87 @@
+1
+00:00:00,650 --> 00:00:05,284
+Upgrading stateless enterprise agents to GPT-5.6, GPT-6,
+
+2
+00:00:05,574 --> 00:00:09,047
+and GPT-6.2 changes every assumption behind LLM capacity.
+
+3
+00:00:09,047 --> 00:00:12,137
+One timestamp near token zero can break prompt caching—
+
+4
+00:00:12,137 --> 00:00:18,421
+spiking PTU demand by 2.56× and triggering unamortized cache-write charges.
+
+5
+00:00:19,141 --> 00:00:21,644
+Frontier LLM Inference Economics on Azure puts
+
+6
+00:00:21,644 --> 00:00:23,853
+the verified math in one open-source reference—
+
+7
+00:00:24,190 --> 00:00:26,099
+covering 9 Microsoft Foundry models,
+
+8
+00:00:26,366 --> 00:00:31,446
+from pre-GPT-6 zero-cost cache deductions to GPT-6.2 normalized token weights,
+
+9
+00:00:31,783 --> 00:00:35,103
+12h TTL break-even curves, and seasonal spillover.
+
+10
+00:00:35,824 --> 00:00:43,118
+Inside the zero-backend browser simulator, test your own traffic locally.
+
+11
+00:00:43,118 --> 00:00:44,322
+On a 100 RPM baseline,
+
+12
+00:00:44,322 --> 00:00:47,725
+dropping cache reuse from 80% to zero
+
+13
+00:00:47,725 --> 00:00:50,583
+jumps GPT-5.6 demand from 170 to 435 PTUs.
+
+14
+00:00:50,583 --> 00:00:53,847
+Switch to GPT-6.2 Sol or Astra to compare
+
+15
+00:00:53,847 --> 00:00:58,707
+30m versus 12h break-even and seasonal APIM spillover.
+
+16
+00:00:59,423 --> 00:01:00,848
+Every formula pairs with runnable controls:
+
+17
+00:01:00,848 --> 00:01:07,133
+zero-dependency MIT Python linting catches prefix-breaking anti-patterns before merge,
+
+18
+00:01:07,133 --> 00:01:10,836
+two-regime Application Insights KQL tracks deployment-wide peak TPM,
+
+19
+00:01:10,836 --> 00:01:15,060
+and a reusable ADR template documents ethical-wall isolation and spillover sign-off.
+
+20
+00:01:15,776 --> 00:01:20,309
+Open-source under MIT and CC BY 4.0, with zero telemetry.
+
+21
+00:01:20,599 --> 00:01:22,682
+Run the simulator on your own workload
+
+22
+00:01:22,682 --> 00:01:24,950
+or drop the linter into your pipeline today.
