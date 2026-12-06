@@ -2786,6 +2786,8 @@
   border: none;
   background: linear-gradient(180deg, rgba(5, 11, 20, 0.05) 0%, rgba(5, 11, 20, 0.18) 65%, rgba(5, 11, 20, 0.58) 100%);
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   padding: 16px 16px 5.2%;
   transition: background 0.18s ease;
 }
@@ -2798,6 +2800,7 @@
   display: inline-flex;
   align-items: center;
   gap: 14px;
+  max-width: calc(100% - 12px);
   padding: 12px 24px 12px 14px;
   border-radius: 999px;
   background: rgba(6, 17, 34, 0.92);
@@ -2828,6 +2831,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .ivs-play-copy strong {
@@ -2841,6 +2845,46 @@
   font-size: 0.77rem;
   font-weight: 600;
   color: #7dd3fc;
+}
+
+.ivs-mobile-hint {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  color: var(--vp-c-text-2);
+}
+
+.ivs-mobile-hint a {
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .ivs-play-overlay {
+    align-items: center;
+    padding: 12px;
+  }
+  .ivs-play-pill {
+    gap: 10px;
+    padding: 8px 16px 8px 10px;
+  }
+  .ivs-play-circle {
+    width: 36px;
+    height: 36px;
+  }
+  .ivs-play-copy strong {
+    font-size: 0.86rem;
+  }
+  .ivs-play-copy span {
+    display: none;
+  }
+  .ivs-actions {
+    width: 100%;
+  }
+  .ivs-dl-btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 /* ==========================================================================

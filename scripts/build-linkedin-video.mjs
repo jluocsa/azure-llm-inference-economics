@@ -543,13 +543,21 @@ async function main() {
   fs.writeFileSync(concatListPath, segmentFiles.map((p) => `file '${p.replace(/\\/g, '/')}'`).join('\n'), 'utf8')
 
   const masterAudio = path.join(BUILD_DIR, 'master_audio.wav')
-  console.log('🔊 Muxing 1080p H.264 + 48 kHz Stereo Master Audio...')
+  console.log('🔊 Encoding mobile-universal 1080p H.264 Main@L4.0 (2s GOP, +faststart) + 48 kHz AAC...')
   execFileSync(
     ffmpegBin,
     [
       '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', concatListPath,
-      '-i', masterAudio, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
-      '-movflags', '+faststart', '-t', exactDurStr, OUT_MP4,
+      '-i', masterAudio,
+      '-map', '0:v:0', '-map', '1:a:0',
+      '-c:v', 'libx264', '-profile:v', 'main', '-level:v', '4.0',
+      '-preset', 'slow', '-crf', '21', '-maxrate', '2800k', '-bufsize', '5600k',
+      '-pix_fmt', 'yuv420p', '-r', String(FPS), '-g', String(FPS * 2), '-keyint_min', String(FPS * 2), '-sc_threshold', '0',
+      '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+      '-x264-params', 'nal-hrd=vbr:vbv-maxrate=2800:vbv-bufsize=5600:ref=3:bframes=2:aud=1',
+      '-c:a', 'aac', '-profile:a', 'aac_low', '-b:a', '128k', '-ar', '48000', '-ac', '2',
+      '-movflags', '+faststart', '-brand', 'mp42', '-video_track_timescale', '30000',
+      '-t', exactDurStr, OUT_MP4,
     ],
     { stdio: 'inherit', windowsHide: true }
   )

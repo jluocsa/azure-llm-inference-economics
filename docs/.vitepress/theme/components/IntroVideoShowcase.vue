@@ -6,6 +6,8 @@ const videoRef = ref<HTMLVideoElement | null>(null)
 const sectionRef = ref<HTMLElement | null>(null)
 const isPlaying = ref(false)
 const hasStarted = ref(false)
+const mutedFallback = ref(false)
+const loadError = ref(false)
 const trackedEvents = new Set<string>()
 
 type GoatCounterWindow = Window & {
@@ -40,6 +42,27 @@ function ensureAudible(el: HTMLVideoElement) {
   if (el.volume === 0) el.volume = 1
 }
 
+function startPlayback(el: HTMLVideoElement) {
+  loadError.value = false
+  mutedFallback.value = false
+  hasStarted.value = true
+  ensureAudible(el)
+  if (el.networkState === 0 || el.error) {
+    el.load()
+  }
+  const p = el.play()
+  if (p && typeof p.catch === 'function') {
+    p.catch(() => {
+      // Strict mobile in-app WebViews may block unmuted play(); retry muted so playback still starts immediately.
+      el.muted = true
+      mutedFallback.value = true
+      el.play().catch(() => {
+        hasStarted.value = false
+      })
+    })
+  }
+}
+
 function onTimeUpdate() {
   const el = videoRef.value
   if (!el) return
@@ -63,21 +86,23 @@ function onDownloadClick() {
   trackVideoEvent('econ-video-download-trailer-mp4', 'Inference Economics 1:28 Trailer MP4 Downloaded')
 }
 
+function onVolumeChange() {
+  if (videoRef.value && !videoRef.value.muted) {
+    mutedFallback.value = false
+  }
+}
+
 function playWithSound() {
   const el = videoRef.value
   if (!el) return
-  hasStarted.value = true
-  ensureAudible(el)
-  el.play().catch(() => {})
+  startPlayback(el)
 }
 
 function playFromStart() {
   const el = videoRef.value
   if (!el) return
-  hasStarted.value = true
-  ensureAudible(el)
   sectionRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  el.play().catch(() => {})
+  startPlayback(el)
 }
 
 onMounted(() => {
@@ -135,19 +160,20 @@ defineExpose({ playFromStart })
             class="ivs-video"
             controls
             playsinline
+            webkit-playsinline="true"
+            x5-playsinline="true"
             preload="metadata"
+            :src="withBase('/video/azure-llm-inference-economics-linkedin.mp4')"
             :poster="withBase('/video/azure-llm-inference-economics-linkedin-poster.png')"
             @timeupdate="onTimeUpdate"
-            @play="isPlaying = true; hasStarted = true"
+            @volumechange="onVolumeChange"
+            @play="isPlaying = true; hasStarted = true; loadError = false"
             @pause="isPlaying = false"
             @ended="onVideoEnded"
+            @error="loadError = true; isPlaying = false"
           >
-            <source
-              :src="withBase('/video/azure-llm-inference-economics-linkedin.mp4')"
-              type='video/mp4; codecs="avc1.64002a, mp4a.40.2"'
-            />
             <track
-              kind="captions"
+              kind="subtitles"
               label="English (Synchronized Captions)"
               srclang="en"
               :src="withBase('/video/azure-llm-inference-economics-linkedin.vtt')"
@@ -156,7 +182,7 @@ defineExpose({ playFromStart })
           </video>
 
           <button
-            v-if="!isPlaying && !hasStarted"
+            v-if="!isPlaying && !hasStarted && !loadError"
             type="button"
             class="ivs-play-overlay"
             aria-label="Play Overview Trailer with sound"
@@ -175,6 +201,20 @@ defineExpose({ playFromStart })
             </span>
           </button>
         </div>
+
+        <p v-if="mutedFallback" class="ivs-mobile-hint">
+          Your mobile browser started playback muted — tap the speaker icon on the player for narration.
+        </p>
+        <p v-if="loadError" class="ivs-mobile-hint">
+          Inline video playback was blocked by this browser.
+          <a
+            :href="withBase('/video/azure-llm-inference-economics-linkedin.mp4')"
+            target="_blank"
+            rel="noopener"
+          >
+            Open MP4 directly in your device player &nearr;
+          </a>
+        </p>
       </div>
     </div>
   </section>
