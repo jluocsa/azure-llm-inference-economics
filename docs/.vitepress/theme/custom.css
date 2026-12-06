@@ -2859,25 +2859,14 @@
   text-decoration: underline;
 }
 
-@media (max-width: 640px) {
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
+  /* Let iOS/Android native <video controls> handle tap-to-play directly inside mobile browsers & GitHub/LinkedIn in-app WebViews */
   .ivs-play-overlay {
-    align-items: center;
-    padding: 12px;
+    display: none !important;
   }
-  .ivs-play-pill {
-    gap: 10px;
-    padding: 8px 16px 8px 10px;
-  }
-  .ivs-play-circle {
-    width: 36px;
-    height: 36px;
-  }
-  .ivs-play-copy strong {
-    font-size: 0.86rem;
-  }
-  .ivs-play-copy span {
-    display: none;
-  }
+}
+
+@media (max-width: 640px) {
   .ivs-actions {
     width: 100%;
   }

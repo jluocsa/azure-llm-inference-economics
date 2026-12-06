@@ -13,7 +13,7 @@
 
 [![Watch the 1:28 Frontier LLM Inference Economics Overview Trailer](docs/public/video/readme-video-card.png)](https://jluocsa.github.io/azure-llm-inference-economics/#trailer)
 
-> Direct browser playback with sound, live calculator proof, and synchronized captions on the [live site](https://jluocsa.github.io/azure-llm-inference-economics/#trailer) — or grab the 1080p MP4 at [`docs/public/video/azure-llm-inference-economics-linkedin.mp4`](docs/public/video/azure-llm-inference-economics-linkedin.mp4).
+> Direct browser playback with sound, live calculator proof, and synchronized captions on the [live site](https://jluocsa.github.io/azure-llm-inference-economics/#trailer) — or [stream / download the 1080p MP4 directly](https://jluocsa.github.io/azure-llm-inference-economics/video/azure-llm-inference-economics-linkedin.mp4?v=3).
 
 ---
 

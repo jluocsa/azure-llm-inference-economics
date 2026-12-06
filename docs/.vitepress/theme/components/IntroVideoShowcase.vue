@@ -50,12 +50,10 @@ function startPlayback(el: HTMLVideoElement) {
   const p = el.play()
   if (p && typeof p.catch === 'function') {
     p.catch(() => {
-      // Strict mobile in-app WebViews may block unmuted play(); retry muted so playback still starts immediately.
+      // Never re-mount the overlay over native <video controls>; retry muted if WebView blocks unmuted start.
       el.muted = true
       mutedFallback.value = true
-      el.play().catch(() => {
-        hasStarted.value = false
-      })
+      el.play().catch(() => {})
     })
   }
 }
@@ -136,7 +134,7 @@ defineExpose({ playFromStart })
           <div class="ivs-actions">
             <a
               class="ms-btn ms-btn-primary ivs-dl-btn"
-              :href="withBase('/video/azure-llm-inference-economics-linkedin.mp4?v=2')"
+              :href="withBase('/video/azure-llm-inference-economics-linkedin.mp4?v=3')"
               download="azure-llm-inference-economics-linkedin.mp4"
               @click="onDownloadClick"
             >
@@ -157,10 +155,8 @@ defineExpose({ playFromStart })
             class="ivs-video"
             controls
             playsinline
-            webkit-playsinline="true"
-            x5-playsinline="true"
             preload="metadata"
-            :poster="withBase('/video/azure-llm-inference-economics-linkedin-poster.png?v=2')"
+            :poster="withBase('/video/azure-llm-inference-economics-linkedin-poster.png?v=3')"
             @timeupdate="onTimeUpdate"
             @volumechange="onVolumeChange"
             @play="isPlaying = true; hasStarted = true; loadError = false"
@@ -169,14 +165,14 @@ defineExpose({ playFromStart })
             @error="loadError = true; isPlaying = false"
           >
             <source
-              :src="withBase('/video/azure-llm-inference-economics-linkedin.mp4?v=2')"
+              :src="withBase('/video/azure-llm-inference-economics-linkedin.mp4?v=3')"
               type="video/mp4"
             />
             <track
               kind="subtitles"
               label="English (Synchronized Captions)"
               srclang="en"
-              :src="withBase('/video/azure-llm-inference-economics-linkedin.vtt?v=2')"
+              :src="withBase('/video/azure-llm-inference-economics-linkedin.vtt?v=3')"
             />
             Your browser does not support HTML5 video.
           </video>
@@ -208,7 +204,7 @@ defineExpose({ playFromStart })
         <p v-if="loadError" class="ivs-mobile-hint">
           Inline video playback was blocked by this browser.
           <a
-            :href="withBase('/video/azure-llm-inference-economics-linkedin.mp4')"
+            :href="withBase('/video/azure-llm-inference-economics-linkedin.mp4?v=3')"
             target="_blank"
             rel="noopener"
           >
