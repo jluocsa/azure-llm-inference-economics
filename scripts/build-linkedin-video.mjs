@@ -31,8 +31,8 @@ const PUBLIC_VIDEO_DIR = path.join(ROOT, 'docs', 'public', 'video')
 const STAGE_HTML = path.join(__dirname, 'video-studio', 'linkedin-stage.html')
 const AUDIO_SCRIPT = path.join(__dirname, 'video-studio', 'synthesize-linkedin-audio.py')
 
-const OUT_MP4 = path.join(PUBLIC_VIDEO_DIR, 'azure-llm-inference-economics-linkedin.mp4')
-const OUT_POSTER = path.join(PUBLIC_VIDEO_DIR, 'azure-llm-inference-economics-linkedin-poster.png')
+const OUT_MP4 = path.join(PUBLIC_VIDEO_DIR, 'azure-llm-inference-economics-trailer.mp4')
+const OUT_POSTER = path.join(PUBLIC_VIDEO_DIR, 'azure-llm-inference-economics-trailer-poster.png')
 
 const FPS = Number(process.env.LINKEDIN_VIDEO_FPS || 30)
 const DSF = Number(process.env.LINKEDIN_VIDEO_DSF || 1)

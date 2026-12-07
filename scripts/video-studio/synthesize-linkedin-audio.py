@@ -9,8 +9,8 @@ mixes a clean 48 kHz stereo keynote score with lookahead sidechain ducking
 and scene transition SFX, and writes:
   - cache/linkedin-video-build/master_audio.wav
   - cache/linkedin-video-build/timeline.json
-  - docs/public/video/azure-llm-inference-economics-linkedin.srt
-  - docs/public/video/azure-llm-inference-economics-linkedin.vtt
+  - docs/public/video/azure-llm-inference-economics-trailer.srt
+  - docs/public/video/azure-llm-inference-economics-trailer.vtt
 """
 
 from __future__ import annotations
@@ -640,8 +640,8 @@ async def main() -> None:
         vtt_lines.append(cue["text"])
         vtt_lines.append("")
 
-    srt_out = PUBLIC_VIDEO_DIR / "azure-llm-inference-economics-linkedin.srt"
-    vtt_out = PUBLIC_VIDEO_DIR / "azure-llm-inference-economics-linkedin.vtt"
+    srt_out = PUBLIC_VIDEO_DIR / "azure-llm-inference-economics-trailer.srt"
+    vtt_out = PUBLIC_VIDEO_DIR / "azure-llm-inference-economics-trailer.vtt"
     srt_out.write_text("\n".join(srt_lines), encoding="utf-8")
     vtt_out.write_text("\n".join(vtt_lines), encoding="utf-8")
 

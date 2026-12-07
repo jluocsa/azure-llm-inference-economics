@@ -164,7 +164,7 @@ test('action.yml meets Marketplace constraints, resolves Python cross-OS, and ex
   }
 })
 
-test('site configuration and theme contain zero third-party analytics trackers', () => {
+test('site configuration and theme contain zero third-party ad or session trackers', () => {
   const checkedFiles = [
     path.join(ROOT, 'docs', '.vitepress', 'config.mts'),
     path.join(ROOT, 'docs', '.vitepress', 'theme', 'index.ts'),
@@ -174,6 +174,6 @@ test('site configuration and theme contain zero third-party analytics trackers',
   ]
   for (const file of checkedFiles) {
     const text = readFileSync(file, 'utf8')
-    assert.doesNotMatch(text, /goatcounter|gc\.zgo\.at|google-analytics|gtag\(/i, `Unexpected tracker found in ${file}`)
+    assert.doesNotMatch(text, /google-analytics|gtag\(|clarity\.ms|hotjar|mixpanel|segment\.com/i, `Unexpected tracker found in ${file}`)
   }
 })
