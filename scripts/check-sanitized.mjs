@@ -23,6 +23,10 @@ const TEXT_EXTS = new Set([
   '.yml',
   '.yaml',
   '.json',
+  '.srt',
+  '.vtt',
+  '.cff',
+  '.txt',
 ])
 
 // Generic public-safe confidentiality, internal-email, GUID & internal-feed patterns.
