@@ -1,61 +1,61 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Frontier LLM Inference Economics on Azure">
   <defs>
-    <!-- Corporate Deep Blue Navy Base -->
+    <!-- Open-Source Deep Emerald Green Base -->
     <linearGradient id="econ-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#031026"/>
-      <stop offset="52%" stop-color="#08214a"/>
-      <stop offset="100%" stop-color="#0d336e"/>
+      <stop offset="0%" stop-color="#021a13"/>
+      <stop offset="52%" stop-color="#053326"/>
+      <stop offset="100%" stop-color="#064e3b"/>
     </linearGradient>
 
-    <!-- Corporate Azure Key-Light Glow -->
+    <!-- Open-Source Emerald Key-Light Glow -->
     <radialGradient id="econ-aura-tl" cx="28%" cy="18%" r="72%">
-      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.44"/>
-      <stop offset="55%" stop-color="#0078d4" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#031026" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.44"/>
+      <stop offset="55%" stop-color="#059669" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#021a13" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="econ-aura-br" cx="82%" cy="82%" r="64%">
-      <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="#031026" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#047857" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#021a13" stop-opacity="0"/>
     </radialGradient>
 
-    <!-- Crisp Corporate Ice-Blue to Azure Bezel -->
+    <!-- Crisp Mint-Emerald to Deep Green Bezel -->
     <linearGradient id="econ-rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#bfdbfe" stop-opacity="0.96"/>
-      <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.88"/>
-      <stop offset="100%" stop-color="#0078d4" stop-opacity="0.96"/>
+      <stop offset="0%" stop-color="#a7f3d0" stop-opacity="0.96"/>
+      <stop offset="50%" stop-color="#10b981" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#059669" stop-opacity="0.96"/>
     </linearGradient>
 
-    <!-- 3-Faceted Corporate Deep Blue Frontier Delta (Δ) Prism -->
+    <!-- 3-Faceted Open-Source Deep Green Frontier Delta (Δ) Prism -->
     <linearGradient id="econ-left" x1="0.2" y1="0" x2="0.8" y2="1">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="40%" stop-color="#dbeafe"/>
-      <stop offset="100%" stop-color="#60a5fa"/>
+      <stop offset="40%" stop-color="#d1fae5"/>
+      <stop offset="100%" stop-color="#34d399"/>
     </linearGradient>
     <linearGradient id="econ-right" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#93c5fd"/>
-      <stop offset="50%" stop-color="#0078d4"/>
-      <stop offset="100%" stop-color="#0b4a99"/>
+      <stop offset="0%" stop-color="#6ee7b7"/>
+      <stop offset="50%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#065f46"/>
     </linearGradient>
     <linearGradient id="econ-base" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#2563eb"/>
-      <stop offset="55%" stop-color="#0f3a7d"/>
-      <stop offset="100%" stop-color="#07234d"/>
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="55%" stop-color="#04392b"/>
+      <stop offset="100%" stop-color="#02231a"/>
     </linearGradient>
 
-    <!-- Inner Chamber Halo & Crisp White-Ice Core Spark -->
+    <!-- Inner Chamber Halo & Crisp White-Mint Core Spark -->
     <radialGradient id="econ-core" cx="50%" cy="55%" r="50%">
-      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.56"/>
-      <stop offset="68%" stop-color="#0078d4" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#031026" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.56"/>
+      <stop offset="68%" stop-color="#059669" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#021a13" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="econ-spark" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="68%" stop-color="#eff6ff"/>
-      <stop offset="100%" stop-color="#bfdbfe"/>
+      <stop offset="68%" stop-color="#ecfdf5"/>
+      <stop offset="100%" stop-color="#a7f3d0"/>
     </linearGradient>
   </defs>
 
-  <!-- Edge-to-Edge Corporate Deep Blue Squircle -->
+  <!-- Edge-to-Edge Open-Source Deep Green Squircle -->
   <rect width="64" height="64" rx="14.5" fill="url(#econ-bg)"/>
   <rect width="64" height="64" rx="14.5" fill="url(#econ-aura-tl)"/>
   <rect width="64" height="64" rx="14.5" fill="url(#econ-aura-br)"/>
@@ -68,7 +68,7 @@
 
   <!-- Crisp Specular Apex & Ridge Highlights -->
   <path d="M9.8 49.6 L32 9.2 L54.2 49.6" fill="none" stroke="#ffffff" stroke-opacity="0.74" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M21.0 42.0 L32 22.4 L43.0 42.0" fill="none" stroke="#dbeafe" stroke-opacity="0.48" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21.0 42.0 L32 22.4 L43.0 42.0" fill="none" stroke="#d1fae5" stroke-opacity="0.48" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
 
   <!-- Inner Prism Glow + Radiant 4-Point Frontier Delta Spark -->
   <circle cx="32" cy="35.2" r="10.5" fill="url(#econ-core)"/>
