@@ -73,8 +73,10 @@ python3 docs/public/kits/pcr_lint.py ./src --json
 
 ```bash
 npm ci
-npm run verify      # sanitization + pcr_lint self-test + calculator unit tests + VitePress build + link integrity
-npm run docs:dev    # local VitePress dev server
+npm run verify          # sanitization + pcr_lint self-test + calculator unit tests + VitePress build + link integrity
+npm run check:pr-agent  # PR ARB reviewer, ship CLI & git pre-push hook self-tests
+npm run docs:dev        # local VitePress dev server
+npm run ship -- "feat(scope): short summary" --watch   # Branch -> PR -> ARB Review -> Approve -> Merge -> Pages
 ```
 
 ---
