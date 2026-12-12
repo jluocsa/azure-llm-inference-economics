@@ -15,6 +15,10 @@
     "check:calc": "node --test scripts/check-ptu-calculator.test.mjs",
     "check:links": "node scripts/run-python.mjs scripts/check-links.py --self-test && node scripts/run-python.mjs scripts/check-links.py",
     "deploy:pages": "node scripts/deploy-gh-pages.mjs",
+    "hooks:install": "node scripts/install-hooks.mjs",
+    "prepare": "node scripts/install-hooks.mjs",
+    "ship": "node scripts/ship-pr.mjs",
+    "check:pr-agent": "node scripts/pr-agent-review.mjs --self-test && node scripts/ship-pr.mjs --self-test && node scripts/auto-pr-hook.mjs --self-test",
     "verify": "npm run check:sanitized && npm run check:kits && npm run check:calc && npm run docs:build && npm run check:links"
   },
   "devDependencies": {
